@@ -13,6 +13,20 @@ use Illuminate\View\View;
 
 class AppointmentController extends Controller
 {
+    public function index(Request $request): View
+    {
+        abort_unless(in_array($request->user()->role, ['client', 'psychologist'], true), 403);
+
+        $column = $request->user()->role === 'client' ? 'client_id' : 'psychologist_id';
+        $appointments = Appointment::query()
+            ->where($column, $request->user()->id)
+            ->with(['client', 'psychologist'])
+            ->orderByDesc('starts_at')
+            ->paginate(20);
+
+        return view('appointments.index', compact('appointments'));
+    }
+
     public function create(Request $request, User $psychologist): View
     {
         abort_unless($request->user()->role === 'client', 403);
@@ -44,6 +58,6 @@ class AppointmentController extends Controller
             ]);
         }
 
-        return redirect('/client')->with('status', 'نوبت شما با موفقیت ثبت شد.');
+        return redirect('/appointments')->with('status', 'نوبت شما با موفقیت ثبت شد.');
     }
 }
