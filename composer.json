@@ -15,7 +15,7 @@
         "laravel/tinker": "^2.10.1",
         "filament/filament": "^4.0",
         "bavix/laravel-wallet": "^11.0",
-        "firebase/php-jwt": "^6.11"
+        "firebase/php-jwt": "^7.2"
     },
     "require-dev": {
         "fakerphp/faker": "^1.23",
