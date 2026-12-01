@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Appointment;
 use App\Models\User;
 use App\Services\AppointmentBookingService;
 use Bavix\Wallet\Exceptions\BalanceIsEmpty;
