@@ -1,24 +1,23 @@
 <?php
 
-namespace Database\Seeders;
+namespace Database\\Seeders;
 
-use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
+use Illuminate\\Database\\Seeder;
+use Illuminate\\Support\\Facades\\DB;
 
 class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
         foreach ([
-            'مشاورهٔ فردی',
-            'روابط و خانواده',
-            'کودک و نوجوان',
-            'اضطراب و استرس',
-            'رشد فردی',
-        ] as $name) {
+            ['individual-counseling', 'مشاورهٔ فردی'],
+            ['relationships-family', 'روابط و خانواده'],
+            ['children-adolescents', 'کودک و نوجوان'],
+            ['anxiety-stress', 'اضطراب و استرس'],
+            ['personal-growth', 'رشد فردی'],
+        ] as [$slug, $name]) {
             DB::table('specialties')->updateOrInsert(
-                ['slug' => Str::slug($name)],
+                ['slug' => $slug],
                 ['name' => $name, 'is_active' => true, 'updated_at' => now(), 'created_at' => now()],
             );
         }
