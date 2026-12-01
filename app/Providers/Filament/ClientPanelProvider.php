@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 
@@ -13,7 +14,9 @@ class ClientPanelProvider extends PanelProvider
             ->default(false)
             ->id('client')
             ->path('client')
-            ->login()\n            ->pages([Dashboard::class])\n            ->registration()
+            ->login()
+            ->pages([Dashboard::class])
+            ->registration()
             ->authGuard('web');
     }
 }
