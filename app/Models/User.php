@@ -6,7 +6,7 @@ use Bavix\Wallet\Interfaces\Wallet;
 use Bavix\Wallet\Traits\HasWallet;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;\nuse Illuminate\Database\Eloquent\Relations\HasMany;\nuse Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -44,7 +44,7 @@ class User extends Authenticatable implements FilamentUser, Wallet
         };
     }
 
-    public function isAdministrator(): bool
+    public function psychologistProfile(): HasOne\n    {\n        return $this->hasOne(PsychologistProfile::class);\n    }\n\n    public function availabilities(): HasMany\n    {\n        return $this->hasMany(PsychologistAvailability::class, 'psychologist_id');\n    }\n\n    public function isAdministrator(): bool
     {
         return $this->role === 'admin';
     }
