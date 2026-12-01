@@ -9,7 +9,7 @@
     </style>
 </head>
 <body>
-<header class="bar"><span class="title">جلسهٔ مشاورهٔ آنلاین</span><a class="back" href="/client">بازگشت به پنل</a></header>
+<header class="bar"><span class="title">جلسهٔ مشاورهٔ آنلاین</span><a class="back" href="{{ $backPath }}">بازگشت به پنل</a></header>
 <main class="frame"><iframe allow="camera; microphone; fullscreen; display-capture; autoplay" src="https://{{ $domain }}/{{ $appointment->jitsi_room }}?jwt={{ urlencode($token) }}" referrerpolicy="no-referrer" title="جلسهٔ امن روان‌شناسی"></iframe></main>
 </body>
 </html>
