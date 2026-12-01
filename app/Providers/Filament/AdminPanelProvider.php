@@ -15,7 +15,6 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->spa()
-            ->locale('fa')
             ->login()
             ->pages([Dashboard::class])
             ->authGuard('web');
