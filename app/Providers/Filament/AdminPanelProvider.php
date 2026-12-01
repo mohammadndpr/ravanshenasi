@@ -13,7 +13,7 @@ class AdminPanelProvider extends PanelProvider
             ->default(true)
             ->id('admin')
             ->path('admin')
-            ->login()
+            ->login()\n            ->pages([Dashboard::class])
             ->authGuard('web');
     }
 }
