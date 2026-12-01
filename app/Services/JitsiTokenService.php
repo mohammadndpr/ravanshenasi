@@ -18,7 +18,7 @@ class JitsiTokenService
             'sub' => config('jitsi.domain'),
             'room' => $appointment->jitsi_room,
             'nbf' => $now - 10,
-            'exp' => $now + 3600,
+            'exp' => $appointment->ends_at->timestamp + 1800,
             'context' => [
                 'user' => [
                     'name' => $user->name,
