@@ -2,7 +2,7 @@
 
 namespace App\Providers\Filament;
 
-use Filament\Pages\Dashboard;
+use App\Filament\Client\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 
