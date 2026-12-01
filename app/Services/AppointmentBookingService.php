@@ -19,7 +19,19 @@ class AppointmentBookingService
                 ->where('verification_status', 'approved')
                 ->firstOrFail();
 
+            if ($profile->session_price < 1) {
+                throw ValidationException::withMessages([
+                    'starts_at' => 'هزینهٔ جلسه هنوز توسط روان‌شناس تنظیم نشده است.',
+                ]);
+            }
+
             $endsAt = $startsAt->copy()->addMinutes($profile->session_duration_minutes);
+            if (! $startsAt->isSameDay($endsAt)) {
+                throw ValidationException::withMessages([
+                    'starts_at' => 'زمان انتخابی باید در یک روز کاری قرار بگیرد.',
+                ]);
+            }
+
             $available = $psychologist->availabilities()
                 ->where('weekday', $startsAt->dayOfWeek)
                 ->where('is_active', true)
