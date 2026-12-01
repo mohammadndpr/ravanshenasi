@@ -21,8 +21,8 @@
 <body>
 <header><nav class="wrap nav">
     <a class="brand" href="{{ route('home') }}"><span class="brand-mark">ر</span> روان‌راه</a>
-    <div class="links"><a href="#how">چطور کار می‌کند</a><a href="#services">خدمات</a><a href="#about">دربارهٔ ما</a></div>
-    <div class="actions"><a href="{{ url('/client/login') }}">ورود</a><a class="btn btn-primary" href="{{ url('/client/register') }}">شروع مشاوره</a></div>
+    <div class="links"><a href="{{ route('psychologists.index') }}">روان‌شناس‌ها</a><a href="#services">خدمات</a><a href="#about">دربارهٔ ما</a></div>
+    <div class="actions"><a href="{{ url('/client/login') }}">ورود</a><a class="btn btn-primary" href="{{ route('psychologists.index') }}">شروع مشاوره</a></div>
 </nav></header>
 <main>
     <section class="wrap hero">
