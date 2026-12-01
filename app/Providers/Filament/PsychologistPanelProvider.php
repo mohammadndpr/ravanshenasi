@@ -13,7 +13,7 @@ class PsychologistPanelProvider extends PanelProvider
             ->default(false)
             ->id('psychologist')
             ->path('psychologist')
-            ->login()
+            ->login()\n            ->pages([Dashboard::class])
             ->authGuard('web');
     }
 }
