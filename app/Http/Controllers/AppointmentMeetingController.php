@@ -19,7 +19,8 @@ class AppointmentMeetingController extends Controller
 
         $token = $tokens->issue($appointment, $user);
         $domain = config('jitsi.domain');
+        $backPath = $user->role === 'psychologist' ? '/psychologist' : '/client';
 
-        return view('appointments.meeting', compact('appointment', 'token', 'domain'));
+        return view('appointments.meeting', compact('appointment', 'token', 'domain', 'backPath'));
     }
 }
