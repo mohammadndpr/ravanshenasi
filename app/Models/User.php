@@ -6,7 +6,9 @@ use Bavix\Wallet\Interfaces\Wallet;
 use Bavix\Wallet\Traits\HasWallet;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
-use Illuminate\Database\Eloquent\Factories\HasFactory;\nuse Illuminate\Database\Eloquent\Relations\HasMany;\nuse Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -14,24 +16,12 @@ class User extends Authenticatable implements FilamentUser, Wallet
 {
     use HasFactory, HasWallet, Notifiable;
 
-    protected $fillable = [
-        'name',
-        'email',
-        'phone',
-        'role',
-        'is_active',
-        'password',
-    ];
-
+    protected $fillable = ['name', 'email', 'phone', 'role', 'is_active', 'password'];
     protected $hidden = ['password', 'remember_token'];
 
     protected function casts(): array
     {
-        return [
-            'email_verified_at' => 'datetime',
-            'password' => 'hashed',
-            'is_active' => 'boolean',
-        ];
+        return ['email_verified_at' => 'datetime', 'password' => 'hashed', 'is_active' => 'boolean'];
     }
 
     public function canAccessPanel(Panel $panel): bool
@@ -44,7 +34,17 @@ class User extends Authenticatable implements FilamentUser, Wallet
         };
     }
 
-    public function psychologistProfile(): HasOne\n    {\n        return $this->hasOne(PsychologistProfile::class);\n    }\n\n    public function availabilities(): HasMany\n    {\n        return $this->hasMany(PsychologistAvailability::class, 'psychologist_id');\n    }\n\n    public function isAdministrator(): bool
+    public function psychologistProfile(): HasOne
+    {
+        return $this->hasOne(PsychologistProfile::class);
+    }
+
+    public function availabilities(): HasMany
+    {
+        return $this->hasMany(PsychologistAvailability::class, 'psychologist_id');
+    }
+
+    public function isAdministrator(): bool
     {
         return $this->role === 'admin';
     }
