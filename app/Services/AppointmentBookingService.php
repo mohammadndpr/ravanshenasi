@@ -57,7 +57,7 @@ class AppointmentBookingService
                 'jitsi_room' => 'ravanshenasi-'.Str::uuid(),
             ]);
 
-            $client->pay($psychologist, $profile->session_price, [
+            $client->transfer($psychologist, $profile->session_price, [
                 'appointment_id' => $appointment->id,
                 'type' => 'psychology_appointment',
             ]);
