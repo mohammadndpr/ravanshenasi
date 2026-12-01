@@ -7,12 +7,15 @@ use App\Services\AppointmentBookingService;
 use Bavix\Wallet\Exceptions\InsufficientFunds;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\View\View;
 
 class AppointmentController extends Controller
 {
-    public function create(User $psychologist): View
+    public function create(Request $request, User $psychologist): View
     {
+        abort_unless($request->user()->role === 'client', 403);
+
         $profile = $psychologist->psychologistProfile()
             ->where('verification_status', 'approved')
             ->firstOrFail();
@@ -32,7 +35,7 @@ class AppointmentController extends Controller
             $booking->book(
                 $request->user(),
                 $psychologist->id,
-                \Illuminate\Support\Carbon::parse($data['starts_at']),
+                Carbon::parse($data['starts_at']),
             );
         } catch (InsufficientFunds) {
             return back()->withInput()->withErrors([
