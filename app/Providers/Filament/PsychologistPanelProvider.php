@@ -15,7 +15,6 @@ class PsychologistPanelProvider extends PanelProvider
             ->id('psychologist')
             ->path('psychologist')
             ->spa()
-            ->locale('fa')
             ->login()
             ->pages([Dashboard::class])
             ->authGuard('web');
