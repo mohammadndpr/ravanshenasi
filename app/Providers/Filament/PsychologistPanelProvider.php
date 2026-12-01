@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 
@@ -13,7 +14,8 @@ class PsychologistPanelProvider extends PanelProvider
             ->default(false)
             ->id('psychologist')
             ->path('psychologist')
-            ->login()\n            ->pages([Dashboard::class])
+            ->login()
+            ->pages([Dashboard::class])
             ->authGuard('web');
     }
 }
