@@ -25,7 +25,13 @@ class AppointmentBookingService
                 ]);
             }
 
-            if ($startsAt->lessThanOrEqualTo(now()->addHour())) {\n                throw ValidationException::withMessages([\n                    'starts_at' => 'نوبت باید دست‌کم یک ساعت بعد از زمان فعلی باشد.',\n                ]);\n            }\n\n            $endsAt = $startsAt->copy()->addMinutes($profile->session_duration_minutes);
+            if ($startsAt->lessThanOrEqualTo(now()->addHour())) {
+                throw ValidationException::withMessages([
+                    'starts_at' => 'نوبت باید دست‌کم یک ساعت بعد از زمان فعلی باشد.',
+                ]);
+            }
+
+            $endsAt = $startsAt->copy()->addMinutes($profile->session_duration_minutes);
             if (! $startsAt->isSameDay($endsAt)) {
                 throw ValidationException::withMessages([
                     'starts_at' => 'زمان انتخابی باید در یک روز کاری قرار بگیرد.',
