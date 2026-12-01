@@ -14,7 +14,7 @@ class PsychologistDirectoryController extends Controller
             ->approved()
             ->with(['user', 'specialties'])
             ->when($request->filled('specialty'), function ($query) use ($request): void {
-                $query->whereHas('specialties', fn ($specialties) => $specialties->where('slug', $request->string('specialty')));
+                $slug = (string) $request->input('specialty');\n                $query->whereHas('specialties', fn ($specialties) => $specialties->where('slug', $slug));
             })
             ->orderBy('session_price')
             ->paginate(12)
