@@ -4,7 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use App\Services\AppointmentBookingService;
-use Bavix\Wallet\Exceptions\BalanceIsEmpty;\nuse Bavix\Wallet\Exceptions\InsufficientFunds;
+use Bavix\Wallet\Exceptions\BalanceIsEmpty;
+use Bavix\Wallet\Exceptions\InsufficientFunds;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
