@@ -25,7 +25,7 @@ class AppointmentBookingService
                 ]);
             }
 
-            $endsAt = $startsAt->copy()->addMinutes($profile->session_duration_minutes);
+            if ($startsAt->lessThanOrEqualTo(now()->addHour())) {\n                throw ValidationException::withMessages([\n                    'starts_at' => 'نوبت باید دست‌کم یک ساعت بعد از زمان فعلی باشد.',\n                ]);\n            }\n\n            $endsAt = $startsAt->copy()->addMinutes($profile->session_duration_minutes);
             if (! $startsAt->isSameDay($endsAt)) {
                 throw ValidationException::withMessages([
                     'starts_at' => 'زمان انتخابی باید در یک روز کاری قرار بگیرد.',
@@ -66,7 +66,7 @@ class AppointmentBookingService
                 'status' => 'pending_payment',
                 'price' => $profile->session_price,
                 'currency' => $profile->currency,
-                'jitsi_room' => 'ravanshenasi-'.Str::uuid(),
+                'jitsi_room' => config('jitsi.room_prefix', 'ravanshenasi').'-'.Str::uuid(),
             ]);
 
             $client->transfer($psychologist, $profile->session_price, [
