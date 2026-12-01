@@ -14,6 +14,8 @@ class ClientPanelProvider extends PanelProvider
             ->default(false)
             ->id('client')
             ->path('client')
+            ->spa()
+            ->locale('fa')
             ->login()
             ->pages([Dashboard::class])
             ->registration()
