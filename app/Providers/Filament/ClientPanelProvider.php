@@ -13,7 +13,7 @@ class ClientPanelProvider extends PanelProvider
             ->default(false)
             ->id('client')
             ->path('client')
-            ->login()
+            ->login()\n            ->pages([Dashboard::class])\n            ->registration()
             ->authGuard('web');
     }
 }
