@@ -4,7 +4,7 @@
 
 ## شروع محلی
 
-پیش‌نیازها PHP 8.2 به بالا، Composer، Node.js و npm هستند.
+پیش‌نیازها PHP 8.3 به بالا، Composer، Node.js و npm هستند.
 
 ```bash
 composer install
