@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>نوبت‌های من | روان‌راه</title>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        *{box-sizing:border-box}body{margin:0;background:#f7f8f4;color:#172e2b;font-family:Vazirmatn,sans-serif}.wrap{width:min(900px,calc(100% - 32px));margin:35px auto}.top{display:flex;justify-content:space-between;align-items:center}.top h1{font-size:25px}.top a{color:#256c5a;text-decoration:none}.status{background:#e1eee7;color:#256c5a;padding:11px 14px;border-radius:10px;margin:12px 0}.card{background:white;border:1px solid #e3e8e0;border-radius:15px;padding:20px;margin:13px 0;display:grid;grid-template-columns:1fr auto;align-items:center;gap:14px}.card h2{font-size:16px;margin:0 0 6px}.muted{color:#60716c;font-size:13px}.badge{display:inline-block;font-size:11px;padding:4px 9px;border-radius:20px;background:#edf2ed;color:#40534e;margin-top:8px}.btn{display:inline-block;background:#256c5a;color:#fff;text-decoration:none;border-radius:9px;padding:10px 14px;font-size:12px}.disabled{font-size:12px;color:#60716c}.empty{padding:35px;text-align:center;background:#fff;border-radius:15px;color:#60716c}@media(max-width:600px){.card{grid-template-columns:1fr}.top h1{font-size:21px}}
+    </style>
+</head>
+<body><main class="wrap">
+    <div class="top"><h1>نوبت‌های من</h1><a href="{{ auth()->user()->role === 'psychologist' ? '/psychologist' : '/client' }}">بازگشت به پنل</a></div>
+    @if(session('status'))<div class="status">{{ session('status') }}</div>@endif
+    @forelse($appointments as $appointment)
+        @php
+            $otherParty = auth()->user()->role === 'client' ? $appointment->psychologist : $appointment->client;
+            $canJoin = $appointment->status === 'confirmed' && now()->between($appointment->starts_at->copy()->subMinutes(15), $appointment->ends_at->copy()->addMinutes(30));
+            $statusLabels = ['pending_payment' => 'در انتظار پرداخت', 'confirmed' => 'تأییدشده', 'completed' => 'برگزارشده', 'cancelled' => 'لغوشده'];
+        @endphp
+        <article class="card">
+            <div><h2>{{ auth()->user()->role === 'client' ? 'روان‌شناس' : 'مراجع' }}: {{ $otherParty->name }}</h2><div class="muted">{{ $appointment->starts_at->format('Y/m/d · H:i') }} تا {{ $appointment->ends_at->format('H:i') }} · {{ number_format($appointment->price) }} تومان</div><span class="badge">{{ $statusLabels[$appointment->status] ?? $appointment->status }}</span></div>
+            <div>@if($canJoin)<a class="btn" href="{{ route('appointments.meeting', $appointment) }}">ورود به جلسهٔ آنلاین</a>@elseif($appointment->status === 'confirmed' && $appointment->starts_at->isFuture())<span class="disabled">ورود نزدیک زمان جلسه فعال می‌شود</span>@endif</div>
+        </article>
+    @empty
+        <div class="empty">هنوز نوبتی ثبت نشده است.</div>
+    @endforelse
+    {{ $appointments->links() }}
+</main></body>
+</html>
