@@ -1,7 +1,7 @@
 <?php
 
 use App\Http\Controllers\AdminPsychologistReviewController;
-use App\Http\Controllers\AppointmentController;
+use App\Http\Controllers\AppointmentController;\nuse App\Http\Controllers\AppointmentMeetingController;
 use App\Http\Controllers\PsychologistApplicationController;
 use App\Http\Controllers\PsychologistAvailabilityController;
 use App\Http\Controllers\PsychologistDirectoryController;
@@ -14,7 +14,7 @@ Route::post('/psychologist/apply', [PsychologistApplicationController::class, 's
 
 Route::middleware('auth')->group(function (): void {
     Route::get('/psychologists/{psychologist}/appointments/create', [AppointmentController::class, 'create'])->name('appointments.create');
-    Route::post('/psychologists/{psychologist}/appointments', [AppointmentController::class, 'store'])->name('appointments.store');
+    Route::post('/psychologists/{psychologist}/appointments', [AppointmentController::class, 'store'])->name('appointments.store');\n    Route::get('/appointments/{appointment}/meeting', [AppointmentMeetingController::class, 'show'])->name('appointments.meeting');
     Route::get('/psychologist/availability', [PsychologistAvailabilityController::class, 'index'])->name('psychologist.availability.index');
     Route::post('/psychologist/availability', [PsychologistAvailabilityController::class, 'store'])->name('psychologist.availability.store');
     Route::delete('/psychologist/availability/{availability}', [PsychologistAvailabilityController::class, 'destroy'])->name('psychologist.availability.destroy');
