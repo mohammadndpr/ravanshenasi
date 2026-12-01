@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use App\Services\AppointmentBookingService;
-use Bavix\Wallet\Exceptions\InsufficientFunds;
+use Bavix\Wallet\Exceptions\BalanceIsEmpty;\nuse Bavix\Wallet\Exceptions\InsufficientFunds;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -37,7 +37,7 @@ class AppointmentController extends Controller
                 $psychologist->id,
                 Carbon::parse($data['starts_at']),
             );
-        } catch (InsufficientFunds) {
+        } catch (BalanceIsEmpty|InsufficientFunds) {
             return back()->withInput()->withErrors([
                 'starts_at' => 'موجودی کیف پول برای پرداخت این جلسه کافی نیست.',
             ]);
