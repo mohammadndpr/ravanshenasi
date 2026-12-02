@@ -33,7 +33,12 @@ class AppointmentController extends Controller
             'change_type' => ['nullable', 'in:cancel,reschedule'],
             'change_status' => ['nullable', 'in:open,pending,under_review,rejected'],
             'change_reason' => ['nullable', 'in:client_request,schedule_change,illness,technical,other'],
+            'needs_note' => ['nullable', 'in:1'],
         ]);
+        if (($filters['needs_note'] ?? null) === '1') {
+            abort_unless($request->user()->is_active && $request->user()->isPsychologist(), 403);
+            abort_unless((bool) config('app.clinical_case_access_enabled'), 423);
+        }
         $dates = [];
         foreach (['from', 'until', 'booked_from', 'booked_until'] as $key) {
             if (! filled($filters[$key] ?? null)) {
@@ -74,6 +79,18 @@ class AppointmentController extends Controller
                     ->when($filters['change_status'] ?? null, fn ($q, $status) => $status === 'open' ? $q->whereIn('status', ['pending', 'under_review']) : $q->where('status', $status))
                     ->when($filters['change_reason'] ?? null, fn ($q, $reason) => $q->where('reason', $reason)))
             )
+            ->when(($filters['needs_note'] ?? null) === '1', fn ($query) => $query
+                ->whereIn('appointments.status', ['confirmed', 'completed'])
+                ->where('appointments.ends_at', '<=', now())
+                ->whereExists(fn ($cases) => $cases->selectRaw('1')->from('clinical_cases')
+                    ->whereColumn('clinical_cases.client_id', 'appointments.client_id')
+                    ->whereColumn('clinical_cases.psychologist_id', 'appointments.psychologist_id')
+                    ->where('clinical_cases.status', 'open')
+                    ->whereNotExists(fn ($notes) => $notes->selectRaw('1')->from('session_notes')
+                        ->whereColumn('session_notes.appointment_id', 'appointments.id')
+                        ->whereColumn('session_notes.clinical_case_id', 'clinical_cases.id')
+                        ->where('session_notes.status', 'final')
+                        ->whereRaw('session_notes.version = (select max(n2.version) from session_notes n2 where n2.appointment_id = appointments.id and n2.clinical_case_id = clinical_cases.id)'))))
             ->orderByDesc('starts_at')
             ->orderByDesc('id')
             ->paginate(20)

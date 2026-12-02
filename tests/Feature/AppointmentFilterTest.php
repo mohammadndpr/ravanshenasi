@@ -5,12 +5,40 @@ namespace Tests\Feature;
 use App\Models\Appointment;
 use App\Models\AppointmentChangeRequest;
 use App\Models\User;
+use App\Models\ClinicalCase;
+use App\Models\SessionNote;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class AppointmentFilterTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_needs_note_filter_is_scoped_to_open_cases_and_latest_note(): void
+    {
+        $psychologist = User::create(['name' => 'Doctor', 'email' => 'note-doctor@example.test', 'password' => 'password123', 'role' => 'psychologist', 'is_active' => true]);
+        $client = User::create(['name' => 'Client', 'email' => 'note-client@example.test', 'password' => 'password123', 'role' => 'client', 'is_active' => true]);
+        $closedClient = User::create(['name' => 'Closed', 'email' => 'closed-client@example.test', 'password' => 'password123', 'role' => 'client', 'is_active' => true]);
+        $case = ClinicalCase::create(['client_id' => $client->id, 'psychologist_id' => $psychologist->id, 'status' => 'open']);
+        ClinicalCase::create(['client_id' => $closedClient->id, 'psychologist_id' => $psychologist->id, 'status' => 'closed']);
+        $make = fn ($person, $time) => Appointment::create(['psychologist_id' => $psychologist->id, 'client_id' => $person->id, 'starts_at' => $time, 'ends_at' => $time->copy()->addHour(), 'status' => 'confirmed', 'price' => 1000, 'currency' => 'IRT']);
+        $start = now()->subDays(3)->startOfHour();
+        $none = $make($client, $start);
+        $amended = $make($client, $start);
+        $finished = $make($client, $start);
+        $make($closedClient, $start);
+        $make($client, now()->addDay());
+        $note = fn ($appointment, $version, $status) => SessionNote::create(['clinical_case_id' => $case->id, 'appointment_id' => $appointment->id, 'author_id' => $psychologist->id, 'version' => $version, 'status' => $status, 'content' => ['focus' => 'private']]);
+        $note($amended, 1, 'final');
+        $note($amended, 2, 'draft');
+        $note($finished, 1, 'final');
+
+        $this->actingAs($psychologist)->get(route('appointments.index', ['needs_note' => '1']))
+            ->assertOk()->assertViewHas('appointments', fn ($appointments) => $appointments->pluck('id')->all() === [$amended->id, $none->id]);
+        $this->actingAs($client)->get(route('appointments.index', ['needs_note' => '1']))->assertForbidden();
+        config(['app.clinical_case_access_enabled' => false]);
+        $this->actingAs($psychologist)->get(route('appointments.index', ['needs_note' => '1']))->assertStatus(423);
+    }
 
     public function test_combined_change_filters_match_one_request_and_remain_scoped(): void
     {
