@@ -23,7 +23,6 @@ return new class extends Migration {
 
     public function down(): void
     {
-        Schema::dropIfExists('clinical_consent_events');
-        // Consent state cannot be restored safely by guessing prior authorization.
+        throw new RuntimeException('Automatic rollback would discard consent history and cannot restore prior authorization safely.');
     }
 };
