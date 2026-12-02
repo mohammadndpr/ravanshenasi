@@ -38,11 +38,13 @@
     <section class="card">
         <h2>مرخصی و بازه‌های غیرقابل رزرو</h2>
         <p class="muted">اگر این بازه با نوبت ثبت‌شده تداخل داشته باشد، ابتدا باید برای تغییر نوبت درخواست بدهید.</p>
+        <p class="muted">می‌توانید بازه را تا ۵۲ هفته تکرار کنید؛ هر تکرار جداگانه قابل حذف است.</p>
         <form class="form" method="post" action="{{ route('psychologist.availability.exceptions.store') }}">
             @csrf
             <div class="field"><label for="exception-start">از تاریخ و ساعت</label><input id="exception-start" name="starts_at" type="datetime-local" required></div>
             <div class="field"><label for="exception-end">تا تاریخ و ساعت</label><input id="exception-end" name="ends_at" type="datetime-local" required></div>
             <div class="field"><label for="exception-type">نوع</label><select id="exception-type" name="type"><option value="leave">مرخصی</option><option value="holiday">تعطیلی</option><option value="training">آموزش</option><option value="personal">شخصی</option></select></div>
+            <div class="field"><label for="repeat-weeks">تعداد هفته‌ها (شامل هفتهٔ اول)</label><input id="repeat-weeks" name="repeat_weeks" type="number" min="1" max="52" value="{{ old('repeat_weeks', 1) }}" required></div>
             <button class="btn">ثبت بازه</button>
         </form>
         @forelse($exceptions as $exception)

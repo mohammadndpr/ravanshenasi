@@ -67,6 +67,29 @@ class SchedulingTest extends TestCase
         app(AppointmentBookingService::class)->book($client, $psychologist->id, $start);
     }
 
+    public function test_weekly_exceptions_are_atomic_and_individually_block_booking(): void
+    {
+        $psychologist = $this->user('psychologist', 'repeat@example.test');
+        $client = $this->user('client', 'repeat-client@example.test');
+        $start = now()->addDays(3)->startOfDay()->addHours(10);
+        $payload = ['starts_at' => $start->format('Y-m-d\\TH:i'), 'ends_at' => $start->copy()->addHour()->format('Y-m-d\\TH:i'), 'type' => 'leave', 'repeat_weeks' => 3];
+        $appointment = $this->appointment($psychologist, $client, $start->copy()->addWeek());
+        $this->actingAs($psychologist)->post(route('psychologist.availability.exceptions.store'), $payload)->assertSessionHasErrors('starts_at');
+        $this->assertDatabaseCount('availability_exceptions', 0);
+        $appointment->update(['status' => 'cancelled']);
+        $this->post(route('psychologist.availability.exceptions.store'), $payload)->assertRedirect()->assertSessionHasNoErrors();
+        $this->assertDatabaseCount('availability_exceptions', 3);
+        $this->assertDatabaseHas('availability_exceptions', ['psychologist_id' => $psychologist->id, 'starts_at' => $start->copy()->addWeeks(2)->format('Y-m-d H:i:s')]);
+        $psychologist->psychologistProfile()->create(['verification_status' => 'approved', 'session_price' => 1000, 'session_duration_minutes' => 50]);
+        $psychologist->availabilities()->create(['weekday' => $start->dayOfWeek, 'starts_at' => '09:00', 'ends_at' => '12:00', 'is_active' => true]);
+        try {
+            app(AppointmentBookingService::class)->hold($client, $psychologist->id, $start->copy()->addWeeks(2), (string) \\Illuminate\\Support\\Str::uuid());
+            $this->fail('A recurring exception must block a hold.');
+        } catch (ValidationException $exception) {
+            $this->assertArrayHasKey('starts_at', $exception->errors());
+        }
+    }
+
     public function test_overlapping_weekly_hours_are_rejected(): void
     {
         $psychologist = $this->user('psychologist', 'one@example.test');
