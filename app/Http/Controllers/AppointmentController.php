@@ -67,10 +67,15 @@ class AppointmentController extends Controller
                 $relation = $column === 'client_id' ? 'psychologist' : 'client';
                 $query->whereHas($relation, fn ($person) => $person->where('name', 'like', '%'.trim($filters['person']).'%'));
             })
-            ->when($filters['change_type'] ?? null, fn ($query, $type) => $query->whereHas('changeRequests', fn ($changes) => $changes->where('type', $type)))
-            ->when($filters['change_status'] ?? null, fn ($query, $status) => $query->whereHas('changeRequests', fn ($changes) => $changes->where('status', $status)))
-            ->when($filters['change_reason'] ?? null, fn ($query, $reason) => $query->whereHas('changeRequests', fn ($changes) => $changes->where('reason', $reason)))
+            ->when(
+                filled($filters['change_type'] ?? null) || filled($filters['change_status'] ?? null) || filled($filters['change_reason'] ?? null),
+                fn ($query) => $query->whereHas('changeRequests', fn ($changes) => $changes
+                    ->when($filters['change_type'] ?? null, fn ($q, $type) => $q->where('type', $type))
+                    ->when($filters['change_status'] ?? null, fn ($q, $status) => $q->where('status', $status))
+                    ->when($filters['change_reason'] ?? null, fn ($q, $reason) => $q->where('reason', $reason)))
+            )
             ->orderByDesc('starts_at')
+            ->orderByDesc('id')
             ->paginate(20)
             ->withQueryString();
 
