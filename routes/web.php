@@ -51,6 +51,7 @@ Route::middleware(['auth', \App\Http\Middleware\EnsureMfaVerified::class])->grou
     Route::post('/psychologists/{psychologist}/appointments', [AppointmentController::class, 'store'])->middleware('throttle:10,1')->name('appointments.store');
     Route::post('/appointments/{appointment}/release-hold', [AppointmentHoldController::class, 'release'])->name('appointments.hold.release');
     Route::post('/appointments/{appointment}/change-requests', [AppointmentChangeRequestController::class, 'store'])->name('appointments.change-requests.store');
+    Route::get('/appointments/{appointment}', [AppointmentController::class, 'show'])->name('appointments.show');
     Route::get('/appointments', [AppointmentController::class, 'index'])->name('appointments.index');
     Route::get('/appointments/{appointment}/meeting', [AppointmentMeetingController::class, 'show'])->name('appointments.meeting');
     Route::post('/appointments/{appointment}/meeting/consent', [AppointmentMeetingController::class, 'consent'])->name('appointments.meeting.consent');

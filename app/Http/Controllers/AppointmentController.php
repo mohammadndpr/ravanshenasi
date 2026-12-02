@@ -5,11 +5,16 @@ namespace App\Http\Controllers;
 use App\Models\Appointment;
 use App\Models\User;
 use App\Services\AppointmentBookingService;
+use App\Services\AuditLog;
+use App\Support\PersianDate;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
+use Illuminate\Http\Response;
 use Illuminate\View\View;
+use Illuminate\Validation\ValidationException;
+use InvalidArgumentException;
 
 class AppointmentController extends Controller
 {
@@ -19,9 +24,33 @@ class AppointmentController extends Controller
 
         $filters = $request->validate([
             'status' => ['nullable', 'in:pending_payment,confirmed,completed,cancelled,expired'],
-            'from' => ['nullable', 'date_format:Y-m-d'],
-            'until' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:from'],
+            'session_status' => ['nullable', 'in:not_started,technical_issue,incomplete'],
+            'from' => ['nullable', 'string', 'max:20'],
+            'until' => ['nullable', 'string', 'max:20'],
+            'booked_from' => ['nullable', 'string', 'max:20'],
+            'booked_until' => ['nullable', 'string', 'max:20'],
+            'person' => ['nullable', 'string', 'max:100'],
+            'change_type' => ['nullable', 'in:cancel,reschedule'],
+            'change_status' => ['nullable', 'in:pending,under_review,rejected'],
+            'change_reason' => ['nullable', 'in:client_request,schedule_change,illness,technical,other'],
         ]);
+        $dates = [];
+        foreach (['from', 'until', 'booked_from', 'booked_until'] as $key) {
+            if (! filled($filters[$key] ?? null)) {
+                $dates[$key] = null;
+                continue;
+            }
+            try {
+                $dates[$key] = PersianDate::parse($filters[$key]);
+            } catch (InvalidArgumentException $exception) {
+                throw ValidationException::withMessages([$key => $exception->getMessage()]);
+            }
+        }
+        foreach ([['from', 'until'], ['booked_from', 'booked_until']] as [$startKey, $endKey]) {
+            if ($dates[$startKey] && $dates[$endKey] && $dates[$endKey]->lessThan($dates[$startKey])) {
+                throw ValidationException::withMessages([$endKey => 'تاریخ پایان نباید پیش از تاریخ آغاز باشد.']);
+            }
+        }
 
         $column = $request->user()->role === 'client' ? 'client_id' : 'psychologist_id';
         $appointments = Appointment::query()
@@ -29,13 +58,38 @@ class AppointmentController extends Controller
             ->with(['client', 'psychologist'])
             ->when($request->user()->role === 'psychologist', fn ($query) => $query->with(['changeRequests.events.actor:id,name']))
             ->when($filters['status'] ?? null, fn ($query, $status) => $query->where('status', $status))
-            ->when($filters['from'] ?? null, fn ($query, $date) => $query->where('starts_at', '>=', Carbon::parse($date, config('app.timezone'))->startOfDay()))
-            ->when($filters['until'] ?? null, fn ($query, $date) => $query->where('starts_at', '<', Carbon::parse($date, config('app.timezone'))->addDay()->startOfDay()))
+            ->when($filters['session_status'] ?? null, fn ($query, $status) => $query->where('session_status', $status))
+            ->when($dates['from'], fn ($query, $date) => $query->where('starts_at', '>=', $date))
+            ->when($dates['until'], fn ($query, $date) => $query->where('starts_at', '<', $date->copy()->addDay()))
+            ->when($dates['booked_from'], fn ($query, $date) => $query->where('created_at', '>=', $date))
+            ->when($dates['booked_until'], fn ($query, $date) => $query->where('created_at', '<', $date->copy()->addDay()))
+            ->when(filled($filters['person'] ?? null), function ($query) use ($column, $filters): void {
+                $relation = $column === 'client_id' ? 'psychologist' : 'client';
+                $query->whereHas($relation, fn ($person) => $person->where('name', 'like', '%'.trim($filters['person']).'%'));
+            })
+            ->when($filters['change_type'] ?? null, fn ($query, $type) => $query->whereHas('changeRequests', fn ($changes) => $changes->where('type', $type)))
+            ->when($filters['change_status'] ?? null, fn ($query, $status) => $query->whereHas('changeRequests', fn ($changes) => $changes->where('status', $status)))
+            ->when($filters['change_reason'] ?? null, fn ($query, $reason) => $query->whereHas('changeRequests', fn ($changes) => $changes->where('reason', $reason)))
             ->orderByDesc('starts_at')
             ->paginate(20)
             ->withQueryString();
 
         return view('appointments.index', compact('appointments'));
+    }
+
+    public function show(Request $request, Appointment $appointment): Response
+    {
+        $user = $request->user();
+        abort_unless($user->is_active && (($user->role === 'client' && $appointment->client_id === $user->id)
+            || ($user->role === 'psychologist' && $appointment->psychologist_id === $user->id)), 404);
+
+        AuditLog::record($user, 'appointment.viewed', 'appointment', $appointment->id);
+        $appointment->load(['client:id,name', 'psychologist:id,name', 'changeRequests.events.actor:id,name']);
+        $meetingEvents = \Illuminate\Support\Facades\DB::table('meeting_events')
+            ->where('appointment_id', $appointment->id)->orderBy('id')->get();
+
+        return response()->view('appointments.show', compact('appointment', 'meetingEvents'))
+            ->header('Cache-Control', 'no-store, private');
     }
 
     public function create(Request $request, User $psychologist): View
