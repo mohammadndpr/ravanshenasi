@@ -47,6 +47,12 @@ class AppointmentFilterTest extends TestCase
         $this->actingAs($doctor)->get(route('appointments.index', ['out_of_hours' => '1']))
             ->assertOk()->assertViewHas('appointments', fn ($appointments) => $appointments->pluck('id')->all() === [$outside->id]);
         $this->actingAs($client)->get(route('appointments.index', ['out_of_hours' => '1']))->assertForbidden();
+        $doctor->availabilities()->update(['valid_from' => $day->copy()->addWeek()->toDateString()]);
+        $this->actingAs($doctor)->get(route('appointments.index', ['out_of_hours' => '1']))
+            ->assertOk()->assertViewHas('appointments', fn ($appointments) => $appointments->pluck('id')->all() === [$outside->id, $inside->id]);
+        $doctor->availabilities()->update(['valid_from' => $day->toDateString(), 'valid_until' => $day->toDateString()]);
+        $this->get(route('appointments.index', ['out_of_hours' => '1']))
+            ->assertOk()->assertViewHas('appointments', fn ($appointments) => $appointments->pluck('id')->all() === [$outside->id]);
         $doctor->availabilities()->update(['is_active' => false]);
         $this->actingAs($doctor)->get(route('appointments.index', ['out_of_hours' => '1']))
             ->assertOk()->assertViewHas('appointments', fn ($appointments) => $appointments->pluck('id')->all() === [$outside->id, $inside->id]);
