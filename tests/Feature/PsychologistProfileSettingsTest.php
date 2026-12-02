@@ -45,6 +45,30 @@ class PsychologistProfileSettingsTest extends TestCase
         $this->assertDatabaseHas('audit_logs', ['actor_id' => $psychologist->id, 'action' => 'profile.accepting_paused']);
     }
 
+    public function test_session_gap_restricts_new_holds_without_modifying_existing_appointments(): void
+    {
+        $psychologist = $this->user('psychologist', 'gap@example.test');
+        $client = $this->user('client', 'gap-client@example.test');
+        $profile = $psychologist->psychologistProfile()->create(['verification_status' => 'approved', 'session_price' => 1000, 'session_duration_minutes' => 50]);
+        $start = now()->addDays(3)->startOfDay()->addHours(10);
+        $psychologist->availabilities()->create(['weekday' => $start->dayOfWeek, 'starts_at' => '08:00', 'ends_at' => '16:00', 'is_active' => true]);
+        $existing = Appointment::create(['psychologist_id' => $psychologist->id, 'client_id' => $client->id, 'starts_at' => $start, 'ends_at' => $start->copy()->addMinutes(50), 'status' => 'confirmed', 'price' => 1000, 'currency' => 'IRT']);
+        $url = route('psychologist.profile-settings.session-gap');
+        $this->actingAs($client)->patch($url, ['session_gap_minutes' => 20])->assertForbidden();
+        $this->actingAs($psychologist)->patch($url, ['session_gap_minutes' => 121])->assertSessionHasErrors('session_gap_minutes');
+        $this->patch($url, ['session_gap_minutes' => 20])->assertRedirect();
+        $this->assertSame(20, (int) $profile->fresh()->session_gap_minutes);
+        try {
+            app(AppointmentBookingService::class)->hold($client, $psychologist->id, $start->copy()->addMinutes(60), (string) Str::uuid());
+            $this->fail('A hold inside the gap must be rejected.');
+        } catch (ValidationException $exception) {
+            $this->assertSame('این زمان قبلاً رزرو شده یا موقتاً نگه داشته شده است.', $exception->errors()['starts_at'][0]);
+        }
+        $hold = app(AppointmentBookingService::class)->hold($client, $psychologist->id, $start->copy()->addMinutes(70), (string) Str::uuid());
+        $this->assertSame('pending_payment', $hold->status);
+        $this->assertSame('confirmed', $existing->fresh()->status);
+    }
+
     public function test_biography_is_published_only_after_review_of_current_revision(): void
     {
         $psychologist = $this->user('psychologist', 'psych@example.test');

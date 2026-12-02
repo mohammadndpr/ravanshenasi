@@ -60,11 +60,12 @@ class AppointmentBookingService
                 throw ValidationException::withMessages(['starts_at' => 'این زمان به دلیل مرخصی یا استثنای برنامه قابل رزرو نیست.']);
             }
 
+            $gap = max(0, min(120, (int) $profile->session_gap_minutes));
             $hasConflict = Appointment::query()
                 ->where('psychologist_id', $psychologist->id)
                 ->whereIn('status', ['confirmed', 'completed'])
-                ->where('starts_at', '<', $endsAt)
-                ->where('ends_at', '>', $startsAt)
+                ->where('starts_at', '<', $endsAt->copy()->addMinutes($gap))
+                ->where('ends_at', '>', $startsAt->copy()->subMinutes($gap))
                 ->exists();
 
             if ($hasConflict) {
@@ -123,8 +124,9 @@ class AppointmentBookingService
             if (AvailabilityException::query()->where('psychologist_id', $psychologistId)->where('starts_at', '<', $endsAt)->where('ends_at', '>', $startsAt)->exists()) {
                 throw ValidationException::withMessages(['starts_at' => 'این زمان به دلیل مرخصی یا استثنای برنامه قابل رزرو نیست.']);
             }
+            $gap = max(0, min(120, (int) $profile->session_gap_minutes));
             $conflict = Appointment::query()->where('psychologist_id', $psychologistId)
-                ->where('starts_at', '<', $endsAt)->where('ends_at', '>', $startsAt)
+                ->where('starts_at', '<', $endsAt->copy()->addMinutes($gap))->where('ends_at', '>', $startsAt->copy()->subMinutes($gap))
                 ->where(fn ($query) => $query->whereIn('status', ['confirmed', 'completed'])
                     ->orWhere(fn ($pending) => $pending->where('status', 'pending_payment')
                         ->where(fn ($expiry) => $expiry->whereNull('hold_expires_at')->orWhere('hold_expires_at', '>', $now))))->exists();

@@ -42,6 +42,22 @@ class PsychologistProfileController extends Controller
         return back()->with('status', 'وضعیت پذیرش ذخیره شد؛ نوبت‌های موجود تغییری نکردند.');
     }
 
+    public function sessionGap(Request $request): RedirectResponse
+    {
+        $this->authorizePsychologist($request);
+        $data = $request->validate(['session_gap_minutes' => ['required', 'integer', 'min:0', 'max:120']]);
+        DB::transaction(function () use ($request, $data): void {
+            $user = User::query()->lockForUpdate()->findOrFail($request->user()->id);
+            $profile = $user->psychologistProfile()->lockForUpdate()->firstOrFail();
+            if ((int) $profile->session_gap_minutes !== (int) $data['session_gap_minutes']) {
+                $profile->session_gap_minutes = (int) $data['session_gap_minutes'];
+                $profile->save();
+                AuditLog::record($user, 'profile.session_gap_updated', 'psychologist_profile', $profile->id);
+            }
+        });
+        return back()->with('status', 'فاصلهٔ جلسات برای رزروهای جدید ذخیره شد؛ نوبت‌های موجود تغییر نکردند.');
+    }
+
     public function requestBiography(Request $request): RedirectResponse
     {
         $this->authorizePsychologist($request);

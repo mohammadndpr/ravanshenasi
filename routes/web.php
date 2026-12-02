@@ -35,6 +35,7 @@ Route::middleware(['auth', \App\Http\Middleware\EnsureMfaVerified::class])->grou
     Route::patch('/admin/biography-reviews/{profile}', [AdminBiographyReviewController::class, 'review'])->name('admin.biography-reviews.review');
     Route::get('/psychologist/profile-settings', [PsychologistProfileController::class, 'show'])->name('psychologist.profile-settings');
     Route::patch('/psychologist/profile-settings/accepting', [PsychologistProfileController::class, 'accepting'])->name('psychologist.profile-settings.accepting');
+    Route::patch('/psychologist/profile-settings/session-gap', [PsychologistProfileController::class, 'sessionGap'])->name('psychologist.profile-settings.session-gap');
     Route::post('/psychologist/profile-settings/biography', [PsychologistProfileController::class, 'requestBiography'])->name('psychologist.profile-settings.biography');
     Route::get('/admin/assessments', [AdminAssessmentController::class, 'index'])->name('admin.assessments.index');
     Route::post('/admin/assessments/templates', [AdminAssessmentController::class, 'storeTemplate'])->name('admin.assessments.templates.store');
