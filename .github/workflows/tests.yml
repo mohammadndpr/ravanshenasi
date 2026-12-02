@@ -69,4 +69,4 @@ jobs:
         run: php tests/Integration/concurrent_holds.php
 
       - name: Test appointment filters on MySQL
-        run: vendor/bin/phpunit --configuration phpunit.mysql.xml tests/Feature/AppointmentFilterTest.php tests/Feature/SchedulingTest.php
+        run: vendor/bin/phpunit --configuration phpunit.mysql.xml --filter 'AppointmentFilterTest|SchedulingTest'
