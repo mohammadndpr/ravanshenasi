@@ -18,12 +18,22 @@ class AppointmentController extends Controller
     {
         abort_unless(in_array($request->user()->role, ['client', 'psychologist'], true), 403);
 
+        $filters = $request->validate([
+            'status' => ['nullable', 'in:pending_payment,confirmed,completed,cancelled'],
+            'from' => ['nullable', 'date_format:Y-m-d'],
+            'until' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:from'],
+        ]);
+
         $column = $request->user()->role === 'client' ? 'client_id' : 'psychologist_id';
         $appointments = Appointment::query()
             ->where($column, $request->user()->id)
             ->with(['client', 'psychologist'])
+            ->when($filters['status'] ?? null, fn ($query, $status) => $query->where('status', $status))
+            ->when($filters['from'] ?? null, fn ($query, $date) => $query->where('starts_at', '>=', Carbon::parse($date, config('app.timezone'))->startOfDay()->utc()))
+            ->when($filters['until'] ?? null, fn ($query, $date) => $query->where('starts_at', '<', Carbon::parse($date, config('app.timezone'))->addDay()->startOfDay()->utc()))
             ->orderByDesc('starts_at')
-            ->paginate(20);
+            ->paginate(20)
+            ->withQueryString();
 
         return view('appointments.index', compact('appointments'));
     }

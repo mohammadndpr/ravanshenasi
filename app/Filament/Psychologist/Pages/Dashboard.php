@@ -8,6 +8,9 @@ class Dashboard extends BaseDashboard
 {
     protected function getHeaderWidgets(): array
     {
-        return [\App\Filament\Psychologist\Widgets\PsychologistOverview::class];
+        return [
+            \App\Filament\Psychologist\Widgets\PsychologistOverview::class,
+            \App\Filament\Psychologist\Widgets\UpcomingAppointments::class,
+        ];
     }
 }

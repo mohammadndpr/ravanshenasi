@@ -6,6 +6,7 @@ use App\Http\Controllers\AppointmentMeetingController;
 use App\Http\Controllers\PsychologistApplicationController;
 use App\Http\Controllers\PsychologistAvailabilityController;
 use App\Http\Controllers\PsychologistDirectoryController;
+use App\Http\Controllers\PsychologistClientController;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'welcome')->name('home');
@@ -18,6 +19,7 @@ Route::middleware('auth')->group(function (): void {
     Route::post('/psychologists/{psychologist}/appointments', [AppointmentController::class, 'store'])->name('appointments.store');
     Route::get('/appointments', [AppointmentController::class, 'index'])->name('appointments.index');
     Route::get('/appointments/{appointment}/meeting', [AppointmentMeetingController::class, 'show'])->name('appointments.meeting');
+    Route::get('/psychologist/clients', [PsychologistClientController::class, 'index'])->name('psychologist.clients.index');
     Route::get('/psychologist/availability', [PsychologistAvailabilityController::class, 'index'])->name('psychologist.availability.index');
     Route::post('/psychologist/availability', [PsychologistAvailabilityController::class, 'store'])->name('psychologist.availability.store');
     Route::delete('/psychologist/availability/{availability}', [PsychologistAvailabilityController::class, 'destroy'])->name('psychologist.availability.destroy');

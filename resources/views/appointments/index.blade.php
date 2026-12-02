@@ -10,6 +10,13 @@
 </head>
 <body><main class="wrap">
     <div class="top"><h1>نوبت‌های من</h1><a href="{{ auth()->user()->role === 'psychologist' ? '/psychologist' : '/client' }}">بازگشت به پنل</a></div>
+    <form method="get" style="background:white;border:1px solid #e3e8e0;border-radius:15px;padding:16px;display:flex;gap:12px;flex-wrap:wrap;align-items:end">
+        <label>وضعیت<br><select name="status"><option value="">همه</option>@foreach(['pending_payment'=>'در انتظار پرداخت','confirmed'=>'تأییدشده','completed'=>'برگزارشده','cancelled'=>'لغوشده'] as $value => $label)<option value="{{ $value }}" @selected(request('status') === $value)>{{ $label }}</option>@endforeach</select></label>
+        <label>از تاریخ<br><input type="date" name="from" value="{{ request('from') }}"></label>
+        <label>تا تاریخ<br><input type="date" name="until" value="{{ request('until') }}"></label>
+        <button class="btn" type="submit">اعمال فیلتر</button><a href="{{ route('appointments.index') }}">پاک کردن</a>
+    </form>
+    @if ($errors->any())<div role="alert" class="status">{{ $errors->first() }}</div>@endif
     @if(session('status'))<div class="status">{{ session('status') }}</div>@endif
     @forelse($appointments as $appointment)
         @php
@@ -18,7 +25,7 @@
             $statusLabels = ['pending_payment' => 'در انتظار پرداخت', 'confirmed' => 'تأییدشده', 'completed' => 'برگزارشده', 'cancelled' => 'لغوشده'];
         @endphp
         <article class="card">
-            <div><h2>{{ auth()->user()->role === 'client' ? 'روان‌شناس' : 'مراجع' }}: {{ $otherParty->name }}</h2><div class="muted">{{ $appointment->starts_at->format('Y/m/d · H:i') }} تا {{ $appointment->ends_at->format('H:i') }} · {{ number_format($appointment->price) }} تومان</div><span class="badge">{{ $statusLabels[$appointment->status] ?? $appointment->status }}</span></div>
+            <div><h2>{{ auth()->user()->role === 'client' ? 'روان‌شناس' : 'مراجع' }}: {{ $otherParty->name }}</h2><div class="muted">{{ $appointment->starts_at->copy()->timezone(config('app.timezone'))->format('Y/m/d · H:i') }} تا {{ $appointment->ends_at->copy()->timezone(config('app.timezone'))->format('H:i') }} · {{ number_format($appointment->price) }} تومان</div><span class="badge">{{ $statusLabels[$appointment->status] ?? $appointment->status }}</span></div>
             <div>@if($canJoin)<a class="btn" href="{{ route('appointments.meeting', $appointment) }}">ورود به جلسهٔ آنلاین</a>@elseif($appointment->status === 'confirmed' && $appointment->starts_at->isFuture())<span class="disabled">ورود نزدیک زمان جلسه فعال می‌شود</span>@endif</div>
         </article>
     @empty
