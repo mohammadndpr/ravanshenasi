@@ -55,8 +55,8 @@ class PsychologistAvailabilityController extends Controller
             $conflict = $request->user()->availabilities()->where('weekday', $data['weekday'])
                 ->where('is_active', true)->where('starts_at', '<', $data['ends_at'])
                 ->where('ends_at', '>', $data['starts_at'])
-                ->when($data['valid_until'], fn ($q, $until) => $q->where(fn ($dates) => $dates->whereNull('valid_from')->orWhere('valid_from', '<=', $until)))
-                ->when($data['valid_from'], fn ($q, $from) => $q->where(fn ($dates) => $dates->whereNull('valid_until')->orWhere('valid_until', '>=', $from)))
+                ->when($data['valid_until'], fn ($q, $until) => $q->where(fn ($dates) => $dates->whereNull('valid_from')->orWhereDate('valid_from', '<=', $until)))
+                ->when($data['valid_from'], fn ($q, $from) => $q->where(fn ($dates) => $dates->whereNull('valid_until')->orWhereDate('valid_until', '>=', $from)))
                 ->exists();
             if ($conflict) {
                 throw ValidationException::withMessages(['starts_at' => 'این بازه با برنامهٔ کاری موجود تداخل دارد.']);

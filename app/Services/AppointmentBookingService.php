@@ -42,8 +42,8 @@ class AppointmentBookingService
             $available = $psychologist->availabilities()
                 ->where('weekday', $startsAt->dayOfWeek)
                 ->where('is_active', true)
-                ->where(fn ($q) => $q->whereNull('valid_from')->orWhere('valid_from', '<=', $startsAt->toDateString()))
-                ->where(fn ($q) => $q->whereNull('valid_until')->orWhere('valid_until', '>=', $startsAt->toDateString()))
+                ->where(fn ($q) => $q->whereNull('valid_from')->orWhereDate('valid_from', '<=', $startsAt->toDateString()))
+                ->where(fn ($q) => $q->whereNull('valid_until')->orWhereDate('valid_until', '>=', $startsAt->toDateString()))
                 ->where('starts_at', '<=', $startsAt->format('H:i:s'))
                 ->where('ends_at', '>=', $endsAt->format('H:i:s'))
                 ->exists();
@@ -121,8 +121,8 @@ class AppointmentBookingService
             $endsAt = $startsAt->copy()->addMinutes($profile->session_duration_minutes);
             if (! $startsAt->isSameDay($endsAt) || ! $psychologist->availabilities()->where('weekday', $startsAt->dayOfWeek)
                 ->where('is_active', true)
-                ->where(fn ($q) => $q->whereNull('valid_from')->orWhere('valid_from', '<=', $startsAt->toDateString()))
-                ->where(fn ($q) => $q->whereNull('valid_until')->orWhere('valid_until', '>=', $startsAt->toDateString()))
+                ->where(fn ($q) => $q->whereNull('valid_from')->orWhereDate('valid_from', '<=', $startsAt->toDateString()))
+                ->where(fn ($q) => $q->whereNull('valid_until')->orWhereDate('valid_until', '>=', $startsAt->toDateString()))
                 ->where('starts_at', '<=', $startsAt->format('H:i:s'))->where('ends_at', '>=', $endsAt->format('H:i:s'))->exists()) {
                 throw ValidationException::withMessages(['starts_at' => 'این زمان در برنامهٔ کاری روان‌شناس نیست.']);
             }
