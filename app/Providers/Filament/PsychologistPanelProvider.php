@@ -4,6 +4,7 @@ namespace App\Providers\Filament;
 
 use App\Filament\Psychologist\Pages\Dashboard;
 use Filament\Panel;
+use Filament\Http\Middleware\Authenticate;
 use Filament\PanelProvider;
 
 class PsychologistPanelProvider extends PanelProvider
@@ -15,8 +16,11 @@ class PsychologistPanelProvider extends PanelProvider
             ->id('psychologist')
             ->path('psychologist')
             ->spa()
-            ->login()
+            ->login(\App\Filament\Auth\SecureLogin::class)
+            ->multiFactorAuthentication([\Filament\Auth\MultiFactor\App\AppAuthentication::make()->recoverable()->codeWindow(1)], isRequired: true)
             ->pages([Dashboard::class])
+            ->middleware(['web'])
+            ->authMiddleware([Authenticate::class, \App\Http\Middleware\EnsureMfaVerified::class], isPersistent: true)
             ->authGuard('web');
     }
 }

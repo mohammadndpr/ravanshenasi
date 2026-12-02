@@ -4,6 +4,7 @@ namespace App\Providers\Filament;
 
 use App\Filament\Client\Pages\Dashboard;
 use Filament\Panel;
+use Filament\Http\Middleware\Authenticate;
 use Filament\PanelProvider;
 
 class ClientPanelProvider extends PanelProvider
@@ -18,6 +19,8 @@ class ClientPanelProvider extends PanelProvider
             ->login()
             ->pages([Dashboard::class])
             ->registration()
+            ->middleware(['web'])
+            ->authMiddleware([Authenticate::class], isPersistent: true)
             ->authGuard('web');
     }
 }

@@ -16,6 +16,7 @@
     <section class="card">
         <span class="eyebrow">رزرو جلسهٔ آنلاین</span>
         <h1>جلسه با {{ $psychologist->name }}</h1>
+        <p class="muted">تا تکمیل سیاست مالی مرکز امکان پرداخت و ثبت نوبت وجود ندارد.</p>
         <p class="muted">{{ \Illuminate\Support\Str::limit($profile->biography ?: 'روان‌شناس تأییدشدهٔ روان‌راه', 200) }}</p>
         <p class="price">{{ number_format($profile->session_price) }} تومان <span class="muted">· {{ $profile->session_duration_minutes }} دقیقه</span></p>
         <form method="post" action="{{ route('appointments.store', $psychologist) }}">
@@ -26,7 +27,7 @@
                 <p class="help">زمان انتخابی باید در برنامهٔ کاری هفتگی روان‌شناس باشد.</p>
             </div>
             @if($errors->has('starts_at'))<p class="error">{{ $errors->first('starts_at') }}</p>@endif
-            <button class="btn" type="submit">پرداخت از کیف پول و ثبت نوبت</button>
+            <button class="btn" type="submit" disabled>رزرو پرداختی موقتاً غیرفعال است</button>
         </form>
     </section>
 </main>

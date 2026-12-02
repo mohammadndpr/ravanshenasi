@@ -10,5 +10,6 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectGuestsTo('/client/login');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        // Configure exception reporting here.
+        // Clinical content must not be copied into session flash data after validation errors.
+        $exceptions->dontFlash(['focus', 'observations', 'intervention', 'progress', 'plan', 'follow_up', 'correction_reason', 'note', 'explanation', 'review_note', 'responses']);
     })->create();

@@ -35,5 +35,19 @@
             <p class="muted">هنوز زمانی ثبت نکرده‌ای.</p>
         @endforelse
     </section>
+    <section class="card">
+        <h2>مرخصی و بازه‌های غیرقابل رزرو</h2>
+        <p class="muted">اگر این بازه با نوبت ثبت‌شده تداخل داشته باشد، ابتدا باید برای تغییر نوبت درخواست بدهید.</p>
+        <form class="form" method="post" action="{{ route('psychologist.availability.exceptions.store') }}">
+            @csrf
+            <div class="field"><label for="exception-start">از تاریخ و ساعت</label><input id="exception-start" name="starts_at" type="datetime-local" required></div>
+            <div class="field"><label for="exception-end">تا تاریخ و ساعت</label><input id="exception-end" name="ends_at" type="datetime-local" required></div>
+            <div class="field"><label for="exception-type">نوع</label><select id="exception-type" name="type"><option value="leave">مرخصی</option><option value="holiday">تعطیلی</option><option value="training">آموزش</option><option value="personal">شخصی</option></select></div>
+            <button class="btn">ثبت بازه</button>
+        </form>
+        @forelse($exceptions as $exception)
+            <div class="row"><span>{{ ['leave'=>'مرخصی','holiday'=>'تعطیلی','training'=>'آموزش','personal'=>'شخصی'][$exception->type] }}</span><span class="time">{{ $exception->starts_at->format('Y/m/d H:i') }} تا {{ $exception->ends_at->format('Y/m/d H:i') }}</span><form method="post" action="{{ route('psychologist.availability.exceptions.destroy', $exception) }}">@csrf @method('delete')<button class="delete">حذف</button></form></div>
+        @empty <p class="muted">بازهٔ مسدودشده‌ای وجود ندارد.</p> @endforelse
+    </section>
 </main></body>
 </html>

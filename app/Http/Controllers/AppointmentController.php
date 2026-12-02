@@ -28,9 +28,10 @@ class AppointmentController extends Controller
         $appointments = Appointment::query()
             ->where($column, $request->user()->id)
             ->with(['client', 'psychologist'])
+            ->when($request->user()->role === 'psychologist', fn ($query) => $query->with(['changeRequests.events.actor:id,name']))
             ->when($filters['status'] ?? null, fn ($query, $status) => $query->where('status', $status))
-            ->when($filters['from'] ?? null, fn ($query, $date) => $query->where('starts_at', '>=', Carbon::parse($date, config('app.timezone'))->startOfDay()->utc()))
-            ->when($filters['until'] ?? null, fn ($query, $date) => $query->where('starts_at', '<', Carbon::parse($date, config('app.timezone'))->addDay()->startOfDay()->utc()))
+            ->when($filters['from'] ?? null, fn ($query, $date) => $query->where('starts_at', '>=', Carbon::parse($date, config('app.timezone'))->startOfDay()))
+            ->when($filters['until'] ?? null, fn ($query, $date) => $query->where('starts_at', '<', Carbon::parse($date, config('app.timezone'))->addDay()->startOfDay()))
             ->orderByDesc('starts_at')
             ->paginate(20)
             ->withQueryString();

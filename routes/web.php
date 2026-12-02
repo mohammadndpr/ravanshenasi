@@ -1,12 +1,24 @@
 <?php
 
 use App\Http\Controllers\AdminPsychologistReviewController;
+use App\Http\Controllers\AdminClinicalAssignmentController;
+use App\Http\Controllers\AdminAppointmentChangeRequestController;
+use App\Http\Controllers\ClinicalCaseController;
+use App\Http\Controllers\ReferralController;
+use App\Http\Controllers\AdminAssessmentController;
+use App\Http\Controllers\AssessmentController;
+use App\Http\Controllers\SensitiveReauthenticationController;
+use App\Http\Middleware\EnsureSensitiveReauthentication;
+use App\Http\Controllers\UserNotificationController;
 use App\Http\Controllers\AppointmentController;
+use App\Http\Controllers\AvailabilityExceptionController;
+use App\Http\Controllers\AppointmentChangeRequestController;
 use App\Http\Controllers\AppointmentMeetingController;
 use App\Http\Controllers\PsychologistApplicationController;
 use App\Http\Controllers\PsychologistAvailabilityController;
 use App\Http\Controllers\PsychologistDirectoryController;
 use App\Http\Controllers\PsychologistClientController;
+use App\Http\Controllers\PsychologistCalendarController;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'welcome')->name('home');
@@ -14,12 +26,41 @@ Route::get('/psychologists', [PsychologistDirectoryController::class, 'index'])-
 Route::get('/psychologist/apply', [PsychologistApplicationController::class, 'create'])->name('psychologist.apply');
 Route::post('/psychologist/apply', [PsychologistApplicationController::class, 'store'])->name('psychologist.apply.store');
 
-Route::middleware('auth')->group(function (): void {
+Route::middleware(['auth', \App\Http\Middleware\EnsureMfaVerified::class])->group(function (): void {
+    Route::get('/admin/assessments', [AdminAssessmentController::class, 'index'])->name('admin.assessments.index');
+    Route::post('/admin/assessments/templates', [AdminAssessmentController::class, 'storeTemplate'])->name('admin.assessments.templates.store');
+    Route::post('/admin/assessments/assignments', [AdminAssessmentController::class, 'assign'])->name('admin.assessments.assign');
+    Route::get('/client/assessments', [AssessmentController::class, 'clientIndex'])->name('client.assessments.index');
+    Route::post('/client/assessments/{assessment}', [AssessmentController::class, 'respond'])->name('client.assessments.respond');
+    Route::get('/psychologist/assessments', [AssessmentController::class, 'counselorIndex'])->name('psychologist.assessments.index');
+    Route::get('/psychologist/assessments/{assessment}', [AssessmentController::class, 'show'])->middleware(EnsureSensitiveReauthentication::class)->name('psychologist.assessments.show');
+    Route::get('/notifications', [UserNotificationController::class, 'index'])->name('notifications.index');
+    Route::post('/notifications/{notification}/read', [UserNotificationController::class, 'read'])->name('notifications.read');
     Route::get('/psychologists/{psychologist}/appointments/create', [AppointmentController::class, 'create'])->name('appointments.create');
     Route::post('/psychologists/{psychologist}/appointments', [AppointmentController::class, 'store'])->name('appointments.store');
+    Route::post('/appointments/{appointment}/change-requests', [AppointmentChangeRequestController::class, 'store'])->name('appointments.change-requests.store');
     Route::get('/appointments', [AppointmentController::class, 'index'])->name('appointments.index');
     Route::get('/appointments/{appointment}/meeting', [AppointmentMeetingController::class, 'show'])->name('appointments.meeting');
+    Route::post('/appointments/{appointment}/meeting/consent', [AppointmentMeetingController::class, 'consent'])->name('appointments.meeting.consent');
+    Route::post('/appointments/{appointment}/meeting/join', [AppointmentMeetingController::class, 'join'])->name('appointments.meeting.join');
+    Route::post('/appointments/{appointment}/meeting/report', [AppointmentMeetingController::class, 'report'])->name('appointments.meeting.report');
+    Route::post('/psychologist/cases/{case}/referrals', [ReferralController::class, 'store'])->middleware(EnsureSensitiveReauthentication::class)->name('psychologist.referrals.store');
+    Route::get('/psychologist/referrals', [ReferralController::class, 'incoming'])->name('psychologist.referrals.index');
+    Route::post('/psychologist/referrals/{referral}', [ReferralController::class, 'respond'])->name('psychologist.referrals.respond');
+    Route::get('/client/referrals', [ReferralController::class, 'clientIndex'])->name('client.referrals.index');
+    Route::post('/client/referrals/{referral}', [ReferralController::class, 'consent'])->name('client.referrals.consent');
+    Route::get('/psychologist/cases/{case}', [ClinicalCaseController::class, 'show'])->middleware(EnsureSensitiveReauthentication::class)->name('psychologist.cases.show');
+    Route::post('/psychologist/cases/{case}/notes', [ClinicalCaseController::class, 'storeNote'])->middleware(EnsureSensitiveReauthentication::class)->name('psychologist.cases.notes.store');
+    Route::get('/admin/appointment-change-requests', [AdminAppointmentChangeRequestController::class, 'index'])->name('admin.appointment-change-requests.index');
+    Route::patch('/admin/appointment-change-requests/{changeRequest}', [AdminAppointmentChangeRequestController::class, 'update'])->name('admin.appointment-change-requests.update');
+    Route::get('/admin/clinical-assignments', [AdminClinicalAssignmentController::class, 'index'])->name('admin.clinical-assignments.index');
+    Route::post('/admin/clinical-assignments/{appointment}', [AdminClinicalAssignmentController::class, 'store'])->name('admin.clinical-assignments.store');
+    Route::get('/psychologist/calendar', [PsychologistCalendarController::class, 'index'])->name('psychologist.calendar');
+    Route::get('/psychologist/reauthenticate', [SensitiveReauthenticationController::class, 'show'])->name('psychologist.reauthenticate');
+    Route::post('/psychologist/reauthenticate', [SensitiveReauthenticationController::class, 'confirm'])->middleware('throttle:10,1')->name('psychologist.reauthenticate.confirm');
     Route::get('/psychologist/clients', [PsychologistClientController::class, 'index'])->name('psychologist.clients.index');
+    Route::post('/psychologist/availability/exceptions', [AvailabilityExceptionController::class, 'store'])->name('psychologist.availability.exceptions.store');
+    Route::delete('/psychologist/availability/exceptions/{exception}', [AvailabilityExceptionController::class, 'destroy'])->name('psychologist.availability.exceptions.destroy');
     Route::get('/psychologist/availability', [PsychologistAvailabilityController::class, 'index'])->name('psychologist.availability.index');
     Route::post('/psychologist/availability', [PsychologistAvailabilityController::class, 'store'])->name('psychologist.availability.store');
     Route::delete('/psychologist/availability/{availability}', [PsychologistAvailabilityController::class, 'destroy'])->name('psychologist.availability.destroy');

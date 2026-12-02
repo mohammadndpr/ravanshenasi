@@ -1,0 +1,62 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Appointment;
+use App\Models\ClinicalCase;
+use App\Models\SessionNote;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class ClinicalRecordTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function user(string $role, string $email): User
+    {
+        return User::create(['name' => 'Test', 'email' => $email, 'password' => 'password123', 'role' => $role, 'is_active' => true]);
+    }
+
+    public function test_explicit_assignment_and_versioned_encrypted_notes(): void
+    {
+        $psychologist = $this->user('psychologist', 'one@example.test');
+        $other = $this->user('psychologist', 'two@example.test');
+        $client = $this->user('client', 'client@example.test');
+        $admin = $this->user('admin', 'admin@example.test');
+        $appointment = Appointment::create(['psychologist_id' => $psychologist->id, 'client_id' => $client->id, 'starts_at' => now()->addDay(), 'ends_at' => now()->addDay()->addHour(), 'status' => 'confirmed', 'price' => 1000, 'currency' => 'IRT']);
+        $url = route('admin.clinical-assignments.store', $appointment);
+        $this->actingAs($other)->post($url)->assertForbidden();
+        $this->actingAs($admin)->post($url)->assertRedirect();
+        $case = ClinicalCase::firstOrFail();
+        $this->actingAs($other)->get(route('psychologist.cases.show', $case))->assertForbidden();
+        $this->actingAs($client)->get(route('psychologist.cases.show', $case))->assertForbidden();
+        $this->actingAs($admin)->get(route('psychologist.cases.show', $case))->assertForbidden();
+        $this->actingAs($psychologist)->get(route('psychologist.cases.show', $case))->assertOk()->assertHeader('Cache-Control', 'no-store, private');
+        $noteUrl = route('psychologist.cases.notes.store', $case);
+        $this->post($noteUrl, ['appointment_id' => $appointment->id, 'focus' => 'secret first', 'action' => 'finalize'])->assertRedirect();
+        $this->assertDatabaseCount('session_notes', 1);
+        $first = SessionNote::firstOrFail();
+        $this->assertSame('secret first', $first->content['focus']);
+        $this->assertStringNotContainsString('secret first', $first->getRawOriginal('content'));
+        $this->post($noteUrl, ['appointment_id' => $appointment->id, 'focus' => 'secret second', 'action' => 'finalize'])->assertSessionHasErrors('correction_reason')->assertSessionMissing('_old_input.focus');
+        $this->assertDatabaseCount('session_notes', 1);
+        $this->post($noteUrl, ['appointment_id' => $appointment->id, 'focus' => 'secret second', 'action' => 'finalize', 'correction_reason' => 'correction'])->assertRedirect();
+        $this->assertDatabaseCount('session_notes', 2);
+        $this->assertSame('secret first', $first->fresh()->content['focus']);
+        $this->assertDatabaseHas('audit_logs', ['actor_id' => $psychologist->id, 'action' => 'session_note.finalized']);
+        $this->actingAs($psychologist)->get(route('psychologist.cases.show', $case))->assertOk();
+        $this->assertDatabaseHas('audit_logs', ['actor_id' => $psychologist->id, 'action' => 'session_note.viewed', 'resource_id' => $first->id]);
+    }
+
+    public function test_other_counselors_appointment_cannot_be_used_in_case(): void
+    {
+        $psychologist = $this->user('psychologist', 'one@example.test');
+        $other = $this->user('psychologist', 'two@example.test');
+        $client = $this->user('client', 'client@example.test');
+        $case = ClinicalCase::create(['client_id' => $client->id, 'psychologist_id' => $psychologist->id, 'status' => 'open']);
+        $appointment = Appointment::create(['psychologist_id' => $other->id, 'client_id' => $client->id, 'starts_at' => now()->addDay(), 'ends_at' => now()->addDay()->addHour(), 'status' => 'confirmed', 'price' => 1000, 'currency' => 'IRT']);
+        $this->actingAs($psychologist)->post(route('psychologist.cases.notes.store', $case), ['appointment_id' => $appointment->id, 'focus' => 'test', 'action' => 'draft'])->assertNotFound();
+        $this->assertDatabaseCount('session_notes', 0);
+    }
+}
