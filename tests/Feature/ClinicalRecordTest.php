@@ -59,6 +59,11 @@ class ClinicalRecordTest extends TestCase
         $this->post(route('client.clinical-consents.respond', $case), ['decision' => 'accept', 'consent' => '1'])->assertRedirect();
         $this->assertSame('open', $case->fresh()->status);
         $this->assertDatabaseCount('clinical_consent_events', 3);
+        $history = route('client.clinical-consents.history', $case);
+        $this->get($history)->assertOk()->assertHeader('Cache-Control', 'no-store, private')->assertSee('پس‌گرفتن رضایت')->assertSee('موافقت');
+        $this->actingAs($other)->get($history)->assertForbidden();
+        $stranger = $this->user('client', 'history-stranger@example.test');
+        $this->actingAs($stranger)->get($history)->assertNotFound();
     }
 
     public function test_admin_closure_requires_new_client_consent_to_reopen(): void

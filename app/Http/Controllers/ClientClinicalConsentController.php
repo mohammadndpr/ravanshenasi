@@ -20,8 +20,18 @@ class ClientClinicalConsentController extends Controller
     {
         abort_unless($request->user()->is_active && $request->user()->role === 'client', 403);
         $cases = ClinicalCase::query()->where('client_id', $request->user()->id)
-            ->whereIn('status', ['awaiting_consent', 'open'])->with('psychologist:id,name')->orderByDesc('id')->paginate(20);
+            ->with('psychologist:id,name')->orderByDesc('id')->paginate(20);
         return response()->view('clinical-consents.index', compact('cases'))->header('Cache-Control', 'no-store, private');
+    }
+
+    public function history(Request $request, ClinicalCase $case): Response
+    {
+        abort_unless($request->user()->is_active && $request->user()->role === 'client', 403);
+        abort_unless($case->client_id === $request->user()->id, 404);
+        $case->load('psychologist:id,name');
+        $events = DB::table('clinical_consent_events')->where('clinical_case_id', $case->id)
+            ->where('client_id', $request->user()->id)->orderByDesc('id')->paginate(25);
+        return response()->view('clinical-consents.history', compact('case', 'events'))->header('Cache-Control', 'no-store, private');
     }
 
     public function respond(Request $request, ClinicalCase $case): RedirectResponse

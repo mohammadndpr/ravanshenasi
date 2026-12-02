@@ -63,6 +63,7 @@ Route::middleware(['auth', \App\Http\Middleware\EnsureMfaVerified::class])->grou
     Route::get('/psychologist/referrals', [ReferralController::class, 'incoming'])->name('psychologist.referrals.index');
     Route::post('/psychologist/referrals/{referral}', [ReferralController::class, 'respond'])->name('psychologist.referrals.respond');
     Route::get('/client/clinical-consents', [ClientClinicalConsentController::class, 'index'])->name('client.clinical-consents.index');
+    Route::get('/client/clinical-consents/{case}/history', [ClientClinicalConsentController::class, 'history'])->name('client.clinical-consents.history');
     Route::post('/client/clinical-consents/{case}', [ClientClinicalConsentController::class, 'respond'])->name('client.clinical-consents.respond');
     Route::get('/client/referrals', [ReferralController::class, 'clientIndex'])->name('client.referrals.index');
     Route::post('/client/referrals/{referral}', [ReferralController::class, 'consent'])->name('client.referrals.consent');
