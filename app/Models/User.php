@@ -38,6 +38,11 @@ class User extends Authenticatable implements FilamentUser, Wallet, HasAppAuthen
         };
     }
 
+    public function notificationPreference(): HasOne
+    {
+        return $this->hasOne(NotificationPreference::class);
+    }
+
     public function psychologistProfile(): HasOne
     {
         return $this->hasOne(PsychologistProfile::class);

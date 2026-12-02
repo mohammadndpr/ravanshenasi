@@ -8,6 +8,7 @@ use InvalidArgumentException;
 class InAppNotifications
 {
     public const MESSAGES = [
+        'appointment_reminder' => 'زمان نوبت شما نزدیک است.',
         'appointment_change_updated' => 'وضعیت درخواست نوبت شما به‌روزرسانی شد.',
         'appointment_change_requested' => 'یک درخواست تغییر نوبت نیاز به بررسی دارد.',
         'referral_consent_requested' => 'درخواستی برای بررسی شما ثبت شده است.',
@@ -25,4 +26,12 @@ class InAppNotifications
         }
         UserNotification::create(['user_id' => $userId, 'type' => $type]);
     }
+    public static function sendOnce(int $userId, string $type, string $key): void
+    {
+        if (! array_key_exists($type, self::MESSAGES)) {
+            throw new InvalidArgumentException('Unknown notification type.');
+        }
+        UserNotification::query()->firstOrCreate(['deduplication_key' => $key], ['user_id' => $userId, 'type' => $type]);
+    }
+
 }

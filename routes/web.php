@@ -10,6 +10,7 @@ use App\Http\Controllers\AssessmentController;
 use App\Http\Controllers\SensitiveReauthenticationController;
 use App\Http\Middleware\EnsureSensitiveReauthentication;
 use App\Http\Controllers\UserNotificationController;
+use App\Http\Controllers\NotificationPreferenceController;
 use App\Http\Controllers\AppointmentController;
 use App\Http\Controllers\AvailabilityExceptionController;
 use App\Http\Controllers\AppointmentChangeRequestController;
@@ -34,6 +35,8 @@ Route::middleware(['auth', \App\Http\Middleware\EnsureMfaVerified::class])->grou
     Route::post('/client/assessments/{assessment}', [AssessmentController::class, 'respond'])->name('client.assessments.respond');
     Route::get('/psychologist/assessments', [AssessmentController::class, 'counselorIndex'])->name('psychologist.assessments.index');
     Route::get('/psychologist/assessments/{assessment}', [AssessmentController::class, 'show'])->middleware(EnsureSensitiveReauthentication::class)->name('psychologist.assessments.show');
+    Route::get('/notifications/preferences', [NotificationPreferenceController::class, 'show'])->name('notifications.preferences');
+    Route::post('/notifications/preferences', [NotificationPreferenceController::class, 'update'])->name('notifications.preferences.update');
     Route::get('/notifications', [UserNotificationController::class, 'index'])->name('notifications.index');
     Route::post('/notifications/{notification}/read', [UserNotificationController::class, 'read'])->name('notifications.read');
     Route::get('/psychologists/{psychologist}/appointments/create', [AppointmentController::class, 'create'])->name('appointments.create');
