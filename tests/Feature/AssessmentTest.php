@@ -89,6 +89,7 @@ class AssessmentTest extends TestCase
         $this->assertStringNotContainsString('secret answer', $assessment->fresh()->getRawOriginal('responses'));
         $this->assertNotNull($assessment->fresh()->consented_at);
         $this->actingAs($other)->get(route('psychologist.assessments.show', $assessment))->assertForbidden();
+        $this->assertDatabaseHas('audit_logs', ['actor_id' => $other->id, 'action' => 'assessment.response_denied', 'resource_id' => $assessment->id]);
         $this->actingAs($admin)->get(route('psychologist.assessments.show', $assessment))->assertForbidden();
         $this->actingAs($counselor)->get(route('psychologist.assessments.show', $assessment))->assertOk()->assertSee('secret answer');
         $this->assertDatabaseHas('audit_logs', ['actor_id' => $counselor->id, 'action' => 'assessment.response_viewed', 'resource_id' => $assessment->id]);

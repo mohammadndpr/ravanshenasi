@@ -19,7 +19,7 @@ class ClinicalCaseController extends Controller
 {
     public function show(Request $request, ClinicalCase $case): Response
     {
-        Gate::authorize('view', $case);
+        AuditLog::authorizeCase($request->user(), 'view', $case, 'clinical_case.view_denied', 'clinical_case', $case->id);
         AuditLog::record($request->user(), 'clinical_case.viewed', 'clinical_case', $case->id);
         $case->load(['client', 'notes.appointment']);
         foreach ($case->notes as $note) {
@@ -35,7 +35,7 @@ class ClinicalCaseController extends Controller
 
     public function storeNote(Request $request, ClinicalCase $case): RedirectResponse
     {
-        Gate::authorize('update', $case);
+        AuditLog::authorizeCase($request->user(), 'update', $case, 'clinical_case.update_denied', 'clinical_case', $case->id);
         $data = $request->validate([
             'appointment_id' => ['required', 'integer'],
             'focus' => ['nullable', 'string', 'max:5000'],

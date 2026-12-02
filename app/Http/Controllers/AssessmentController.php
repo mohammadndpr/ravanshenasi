@@ -10,7 +10,6 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
@@ -75,8 +74,11 @@ class AssessmentController extends Controller
     public function show(Request $request, AssessmentAssignment $assessment): Response
     {
         $assessment->load(['template', 'clinicalCase.client:id,name']);
-        Gate::authorize('view', $assessment->clinicalCase);
-        abort_unless($assessment->status === 'submitted' && $assessment->consented_at !== null && $assessment->withdrawn_at === null, 404);
+        AuditLog::authorizeCase($request->user(), 'view', $assessment->clinicalCase, 'assessment.response_denied', 'assessment_assignment', $assessment->id);
+        if ($assessment->status !== 'submitted' || $assessment->consented_at === null || $assessment->withdrawn_at !== null) {
+            AuditLog::record($request->user(), 'assessment.response_denied', 'assessment_assignment', $assessment->id);
+            abort(404);
+        }
         AuditLog::record($request->user(), 'assessment.response_viewed', 'assessment_assignment', $assessment->id);
         return response()->view('assessments.show', compact('assessment'))->header('Cache-Control', 'no-store, private');
     }

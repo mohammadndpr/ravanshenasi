@@ -21,7 +21,7 @@ class ReferralController extends Controller
 {
     public function store(Request $request, ClinicalCase $case): RedirectResponse
     {
-        Gate::authorize('update', $case);
+        AuditLog::authorizeCase($request->user(), 'update', $case, 'referral.create_denied', 'clinical_case', $case->id);
         $data = $request->validate([
             'target_id' => ['required', 'integer'],
             'reason' => ['required', Rule::in(['specialty', 'continuity', 'client_request', 'other'])],

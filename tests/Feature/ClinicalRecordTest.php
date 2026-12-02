@@ -30,9 +30,13 @@ class ClinicalRecordTest extends TestCase
         $this->actingAs($admin)->post($url)->assertRedirect();
         $case = ClinicalCase::firstOrFail();
         $this->actingAs($other)->get(route('psychologist.cases.show', $case))->assertForbidden();
+        $this->assertDatabaseHas('audit_logs', ['actor_id' => $other->id, 'action' => 'clinical_case.view_denied', 'resource_type' => 'clinical_case', 'resource_id' => $case->id]);
         $this->actingAs($client)->get(route('psychologist.cases.show', $case))->assertForbidden();
         $this->actingAs($admin)->get(route('psychologist.cases.show', $case))->assertForbidden();
         $this->actingAs($psychologist)->get(route('psychologist.cases.show', $case))->assertForbidden();
+        $this->post(route('psychologist.cases.notes.store', $case), ['focus' => 'must not be logged', 'action' => 'finalize'])->assertForbidden();
+        $this->assertDatabaseHas('audit_logs', ['actor_id' => $psychologist->id, 'action' => 'clinical_case.update_denied', 'resource_id' => $case->id]);
+        $this->assertStringNotContainsString('must not be logged', json_encode(\Illuminate\Support\Facades\DB::table('audit_logs')->get(), JSON_UNESCAPED_UNICODE));
         $this->actingAs($client)->post(route('client.clinical-consents.respond', $case), ['decision' => 'accept', 'consent' => '1', 'version' => '1'])->assertSessionHasErrors('version');
         $this->assertSame('awaiting_consent', $case->fresh()->status);
         $this->post(route('client.clinical-consents.respond', $case), ['decision' => 'accept', 'consent' => '1', 'version' => '2'])->assertRedirect();
