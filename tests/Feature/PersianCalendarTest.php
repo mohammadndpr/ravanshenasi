@@ -34,7 +34,7 @@ class PersianCalendarTest extends TestCase
         }
         $this->actingAs($one)->get(route('psychologist.calendar', ['date' => '1404/01/01', 'view' => 'month']))
             ->assertOk()->assertSee('Visible')->assertDontSee('Hidden')->assertSee('1404/02/01');
-        $this->actingAs($one)->get(route('appointments.index', ['from' => '2025-03-21', 'until' => '2025-03-21']))
+        $this->actingAs($one)->get(route('appointments.index', ['from' => '1404/01/01', 'until' => '1404/01/01']))
             ->assertOk()->assertSee('Visible Person')->assertDontSee('Hidden Person');
         $this->actingAs($client)->get(route('psychologist.calendar'))->assertForbidden();
         $this->actingAs($one)->get(route('psychologist.calendar', ['date' => '1404/07/31']))->assertSessionHasErrors('date');
