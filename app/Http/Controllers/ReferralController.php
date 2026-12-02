@@ -6,6 +6,7 @@ use App\Models\ClinicalCase;
 use App\Models\Referral;
 use App\Models\User;
 use App\Services\AuditLog;
+use App\Services\CancelPendingReferrals;
 use App\Services\InAppNotifications;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -68,6 +69,10 @@ class ReferralController extends Controller
                 $referral->withdrawn_at = now();
             } else {
                 abort_unless($referral->status === 'awaiting_consent', 409);
+                if ($data['decision'] === 'accept') {
+                    $sourceCase = ClinicalCase::query()->lockForUpdate()->findOrFail($referral->clinical_case_id);
+                    abort_unless($sourceCase->status === 'open', 409);
+                }
                 $referral->status = $data['decision'] === 'accept' ? 'pending' : 'consent_declined';
             }
             if ($data['decision'] === 'accept') {
@@ -80,6 +85,7 @@ class ReferralController extends Controller
                 $targetCase = ClinicalCase::query()->where('client_id', $referral->client_id)
                     ->where('psychologist_id', $referral->target_id)->lockForUpdate()->first();
                 if ($targetCase && $targetCase->referral_managed && $targetCase->status === 'open') {
+                    CancelPendingReferrals::forCase($targetCase);
                     $targetCase->status = 'consent_withdrawn';
                     $targetCase->save();
                     AuditLog::record($request->user(), 'clinical_case.referral_consent_withdrawn', 'clinical_case', $targetCase->id);
@@ -99,7 +105,10 @@ class ReferralController extends Controller
     public function incoming(Request $request): Response
     {
         abort_unless($request->user()->is_active && $request->user()->isPsychologist(), 403);
-        $referrals = Referral::query()->where('target_id', $request->user()->id)->where('status', 'pending')->with(['source', 'client'])->latest()->get();
+        abort_unless((bool) config('app.clinical_case_access_enabled'), 423);
+        $referrals = Referral::query()->where('target_id', $request->user()->id)->where('status', 'pending')
+            ->whereHas('clinicalCase', fn ($query) => $query->where('status', 'open'))
+            ->with(['source', 'client'])->latest()->get();
         foreach ($referrals as $referral) {
             AuditLog::record($request->user(), 'referral.viewed', 'referral', $referral->id);
         }

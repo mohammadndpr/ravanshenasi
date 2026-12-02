@@ -14,6 +14,7 @@ class Referral extends Model
         return ['note' => 'encrypted', 'consented_at' => 'datetime', 'responded_at' => 'datetime'];
     }
 
+    public function clinicalCase(): BelongsTo { return $this->belongsTo(ClinicalCase::class); }
     public function source(): BelongsTo { return $this->belongsTo(User::class, 'source_id'); }
     public function target(): BelongsTo { return $this->belongsTo(User::class, 'target_id'); }
     public function client(): BelongsTo { return $this->belongsTo(User::class, 'client_id'); }

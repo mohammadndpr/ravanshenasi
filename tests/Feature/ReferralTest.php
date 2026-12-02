@@ -87,6 +87,22 @@ class ReferralTest extends TestCase
         $this->assertSame('open', $existing->fresh()->status);
     }
 
+    public function test_withdrawing_case_consent_cancels_pending_referrals(): void
+    {
+        $source = $this->user('psychologist', 'closed-source@example.test');
+        $target = $this->user('psychologist', 'closed-target@example.test');
+        $client = $this->user('client', 'closed-client@example.test');
+        $case = ClinicalCase::create(['client_id' => $client->id, 'psychologist_id' => $source->id, 'status' => 'open']);
+        $this->actingAs($source)->post(route('psychologist.referrals.store', $case), ['target_id' => $target->id, 'reason' => 'other', 'note' => 'private referral text'])->assertRedirect();
+        $referral = Referral::firstOrFail();
+        $this->actingAs($client)->post(route('client.referrals.consent', $referral), ['decision' => 'accept'])->assertRedirect();
+        $this->actingAs($target)->get(route('psychologist.referrals.index'))->assertSee('private referral text');
+        $this->actingAs($client)->post(route('client.clinical-consents.respond', $case), ['decision' => 'withdraw'])->assertRedirect();
+        $this->assertSame('source_closed', $referral->fresh()->status);
+        $this->actingAs($target)->get(route('psychologist.referrals.index'))->assertDontSee('private referral text');
+        $this->post(route('psychologist.referrals.respond', $referral), ['decision' => 'accept'])->assertStatus(409);
+    }
+
     public function test_withdrawn_consent_prevents_acceptance(): void
     {
         $source = $this->user('psychologist', 'source@example.test');
