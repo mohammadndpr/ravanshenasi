@@ -21,11 +21,11 @@
     <section class="card" aria-labelledby="appointment-summary">
         <h2 id="appointment-summary">{{ $isClient ? 'روان‌شناس' : 'مراجع' }}: {{ $isClient ? $otherParty->name : \Illuminate\Support\Str::of($otherParty->name)->trim()->before(' ') }}</h2>
         <div class="grid">
-            <div><div class="label">زمان</div><div class="value">{{ $appointment->starts_at->copy()->timezone(config('app.timezone'))->format('Y/m/d · H:i') }} تا {{ $appointment->ends_at->copy()->timezone(config('app.timezone'))->format('H:i') }}</div></div>
+            <div><div class="label">زمان</div><div class="value">{{ \App\Support\PersianDate::format($appointment->starts_at) }} · {{ $appointment->starts_at->copy()->timezone(config('app.timezone'))->format('H:i') }} تا {{ $appointment->ends_at->copy()->timezone(config('app.timezone'))->format('H:i') }} · {{ config('app.timezone') }}</div></div>
             <div><div class="label">وضعیت رزرو</div><div class="value">{{ $bookingLabels[$appointment->status] ?? 'نامشخص' }}</div></div>
             <div><div class="label">وضعیت جلسه</div><div class="value">{{ $sessionLabels[$appointment->session_status] ?? 'نامشخص' }}</div></div>
             @if($appointment->status === 'pending_payment')
-                <div><div class="label">انقضای رزرو موقت</div><div class="value">{{ $appointment->hold_expires_at?->copy()->timezone(config('app.timezone'))->format('Y/m/d · H:i') ?? 'نامشخص' }}</div></div>
+                <div><div class="label">انقضای رزرو موقت</div><div class="value">{{ $appointment->hold_expires_at ? \App\Support\PersianDate::format($appointment->hold_expires_at).' · '.$appointment->hold_expires_at->copy()->timezone(config('app.timezone'))->format('H:i') : 'نامشخص' }}</div></div>
             @endif
         </div>
         @if($appointment->status === 'confirmed')
