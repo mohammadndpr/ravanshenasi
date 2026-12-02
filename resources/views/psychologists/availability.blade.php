@@ -32,7 +32,7 @@
                 <span class="day">{{ [0=>'یکشنبه',1=>'دوشنبه',2=>'سه‌شنبه',3=>'چهارشنبه',4=>'پنجشنبه',5=>'جمعه',6=>'شنبه'][$availability->weekday] }}</span>
                 <span class="time">{{ substr($availability->starts_at, 0, 5) }} تا {{ substr($availability->ends_at, 0, 5) }}</span>
                 <span class="time">اعتبار: {{ $availability->valid_from ? \App\Support\PersianDate::format($availability->valid_from) : 'بدون شروع محدود' }} تا {{ $availability->valid_until ? \App\Support\PersianDate::format($availability->valid_until) : 'بدون پایان محدود' }}</span>
-                <form method="post" action="{{ route('psychologist.availability.destroy', $availability) }}">@csrf @method('delete')<button class="delete" type="submit">حذف</button></form>
+                <form method="post" action="{{ route('psychologist.availability.destroy', $availability) }}" onsubmit="return confirm('این بازهٔ کاری حذف شود؟')">@csrf @method('delete')<button class="delete" type="submit">حذف</button></form>
             </div>
         @empty
             <p class="muted">هنوز زمانی ثبت نکرده‌ای.</p>

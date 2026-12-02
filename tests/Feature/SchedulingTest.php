@@ -122,6 +122,24 @@ class SchedulingTest extends TestCase
         }
     }
 
+    public function test_schedule_removal_rejects_an_active_appointment_and_preserves_it(): void
+    {
+        $doctor = $this->user('psychologist', 'delete-doctor@example.test');
+        $other = $this->user('psychologist', 'delete-other@example.test');
+        $client = $this->user('client', 'delete-client@example.test');
+        $start = now()->addDays(3)->startOfDay()->addHours(10);
+        $rule = $doctor->availabilities()->create(['weekday' => $start->dayOfWeek, 'starts_at' => '09:00', 'ends_at' => '11:00', 'is_active' => true]);
+        $appointment = $this->appointment($doctor, $client, $start);
+        $url = route('psychologist.availability.destroy', $rule);
+        $this->actingAs($other)->delete($url)->assertNotFound();
+        $this->actingAs($doctor)->delete($url)->assertSessionHasErrors('availability');
+        $this->assertDatabaseHas('psychologist_availabilities', ['id' => $rule->id]);
+        $this->assertSame('confirmed', $appointment->fresh()->status);
+        $appointment->update(['status' => 'cancelled']);
+        $this->delete($url)->assertRedirect();
+        $this->assertDatabaseMissing('psychologist_availabilities', ['id' => $rule->id]);
+    }
+
     public function test_overlapping_weekly_hours_are_rejected(): void
     {
         $psychologist = $this->user('psychologist', 'one@example.test');

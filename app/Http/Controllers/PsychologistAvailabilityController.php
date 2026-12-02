@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\PsychologistAvailability;
+use App\Models\Appointment;
 use App\Models\AvailabilityException;
 use App\Models\User;
 use App\Services\AuditLog;
@@ -74,9 +75,42 @@ class PsychologistAvailabilityController extends Controller
         abort_unless($availability->psychologist_id === $request->user()->id, 404);
 
         DB::transaction(function () use ($request, $availability): void {
+            User::query()->lockForUpdate()->findOrFail($request->user()->id);
+            $availability = PsychologistAvailability::query()->where('psychologist_id', $request->user()->id)
+                ->lockForUpdate()->findOrFail($availability->id);
+            if ($availability->is_active) {
+                $active = Appointment::query()->where('psychologist_id', $request->user()->id)
+                    ->where('ends_at', '>', now())
+                    ->where(fn ($query) => $query->where('status', 'confirmed')
+                        ->orWhere(fn ($pending) => $pending->where('status', 'pending_payment')
+                            ->where(fn ($expiry) => $expiry->whereNull('hold_expires_at')->orWhere('hold_expires_at', '>', now()))))
+                    ->lazyById(100);
+                foreach ($active as $appointment) {
+                    $start = $appointment->starts_at;
+                    $end = $appointment->ends_at;
+                    $date = $start->toDateString();
+                    $ruleStart = strlen($availability->starts_at) >= 8 ? substr($availability->starts_at, 0, 8) : substr($availability->starts_at, 0, 5).':00';
+                    $ruleEnd = strlen($availability->ends_at) >= 8 ? substr($availability->ends_at, 0, 8) : substr($availability->ends_at, 0, 5).':00';
+                    if (! $start->isSameDay($end) || $start->dayOfWeek !== $availability->weekday
+                        || ($availability->valid_from && $date < $availability->valid_from->toDateString())
+                        || ($availability->valid_until && $date > $availability->valid_until->toDateString())
+                        || $start->format('H:i:s') < $ruleStart || $end->format('H:i:s') > $ruleEnd) {
+                        continue;
+                    }
+                    $alternative = PsychologistAvailability::query()->where('psychologist_id', $request->user()->id)
+                        ->whereKeyNot($availability->id)->where('is_active', true)->where('weekday', $start->dayOfWeek)
+                        ->where(fn ($q) => $q->whereNull('valid_from')->orWhereDate('valid_from', '<=', $date))
+                        ->where(fn ($q) => $q->whereNull('valid_until')->orWhereDate('valid_until', '>=', $date))
+                        ->whereRaw('time(starts_at) <= time(?)', [$start->format('H:i:s')])
+                        ->whereRaw('time(ends_at) >= time(?)', [$end->format('H:i:s')])->exists();
+                    if (! $alternative) {
+                        throw ValidationException::withMessages(['availability' => 'این برنامه نوبت فعال دارد؛ ابتدا برای تغییر نوبت اقدام کنید.']);
+                    }
+                }
+            }
             AuditLog::record($request->user(), 'availability.deleted', 'psychologist_availability', $availability->id);
             $availability->delete();
-        });
+        }, 3);
 
         return back()->with('status', 'زمان کاری حذف شد.');
     }
