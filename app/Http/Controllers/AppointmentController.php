@@ -5,11 +5,10 @@ namespace App\Http\Controllers;
 use App\Models\Appointment;
 use App\Models\User;
 use App\Services\AppointmentBookingService;
-use Bavix\Wallet\Exceptions\BalanceIsEmpty;
-use Bavix\Wallet\Exceptions\InsufficientFunds;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class AppointmentController extends Controller
@@ -19,7 +18,7 @@ class AppointmentController extends Controller
         abort_unless(in_array($request->user()->role, ['client', 'psychologist'], true), 403);
 
         $filters = $request->validate([
-            'status' => ['nullable', 'in:pending_payment,confirmed,completed,cancelled'],
+            'status' => ['nullable', 'in:pending_payment,confirmed,completed,cancelled,expired'],
             'from' => ['nullable', 'date_format:Y-m-d'],
             'until' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:from'],
         ]);
@@ -47,7 +46,8 @@ class AppointmentController extends Controller
             ->where('verification_status', 'approved')
             ->firstOrFail();
 
-        return view('appointments.create', compact('psychologist', 'profile'));
+        $bookingKey = (string) Str::uuid();
+        return view('appointments.create', compact('psychologist', 'profile', 'bookingKey'));
     }
 
     public function store(Request $request, User $psychologist, AppointmentBookingService $booking): RedirectResponse
@@ -55,21 +55,13 @@ class AppointmentController extends Controller
         abort_unless($request->user()->role === 'client', 403);
 
         $data = $request->validate([
-            'starts_at' => ['required', 'date', 'after:now'],
+            'starts_at' => ['required', 'date_format:Y-m-d\TH:i', 'after:now'],
+            'booking_key' => ['required', 'uuid'],
         ]);
-
-        try {
-            $booking->book(
-                $request->user(),
-                $psychologist->id,
-                Carbon::parse($data['starts_at']),
-            );
-        } catch (BalanceIsEmpty|InsufficientFunds) {
-            return back()->withInput()->withErrors([
-                'starts_at' => 'موجودی کیف پول برای پرداخت این جلسه کافی نیست.',
-            ]);
-        }
-
-        return redirect('/appointments')->with('status', 'نوبت شما با موفقیت ثبت شد.');
+        $appointment = $booking->hold($request->user(), $psychologist->id, Carbon::createFromFormat('Y-m-d\TH:i', $data['starts_at'])->startOfMinute(), $data['booking_key']);
+        $message = $appointment->status === 'pending_payment' && $appointment->hold_expires_at?->isFuture()
+            ? 'زمان به‌طور موقت نگه داشته شد؛ پرداخت هنوز در دسترس نیست و این رزرو قطعی نیست.'
+            : 'این درخواست قبلاً ثبت شده و ممکن است مهلت رزرو موقت آن پایان یافته باشد.';
+        return redirect('/appointments')->with('status', $message);
     }
 }

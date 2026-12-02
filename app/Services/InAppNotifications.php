@@ -8,6 +8,7 @@ use InvalidArgumentException;
 class InAppNotifications
 {
     public const MESSAGES = [
+        'hold_expired' => 'مهلت یک رزرو موقت به پایان رسید.',
         'appointment_reminder' => 'زمان نوبت شما نزدیک است.',
         'appointment_change_updated' => 'وضعیت درخواست نوبت شما به‌روزرسانی شد.',
         'appointment_change_requested' => 'یک درخواست تغییر نوبت نیاز به بررسی دارد.',

@@ -8,3 +8,4 @@ Artisan::command('about:platform', function () {
 })->purpose('Display platform information');
 
 Schedule::command('appointments:send-reminders')->everyFiveMinutes()->withoutOverlapping();
+Schedule::command('appointments:expire-holds')->everyMinute()->withoutOverlapping();

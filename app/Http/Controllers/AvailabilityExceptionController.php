@@ -30,7 +30,8 @@ class AvailabilityExceptionController extends Controller
         DB::transaction(function () use ($request, $data): void {
             User::query()->lockForUpdate()->findOrFail($request->user()->id);
             $conflicts = Appointment::query()->where('psychologist_id', $request->user()->id)
-                ->whereIn('status', ['confirmed', 'pending_payment'])
+                ->where(fn ($query) => $query->where('status', 'confirmed')->orWhere(fn ($pending) => $pending->where('status', 'pending_payment')
+                    ->where(fn ($expiry) => $expiry->whereNull('hold_expires_at')->orWhere('hold_expires_at', '>', now()))))
                 ->where('starts_at', '<', $data['ends_at'])->where('ends_at', '>', $data['starts_at'])->count();
             if ($conflicts) {
                 throw ValidationException::withMessages(['starts_at' => "این بازه با {$conflicts} نوبت تداخل دارد؛ ابتدا درخواست تغییر آن‌ها را ثبت کنید."]);

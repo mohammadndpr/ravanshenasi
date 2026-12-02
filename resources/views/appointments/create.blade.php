@@ -16,18 +16,19 @@
     <section class="card">
         <span class="eyebrow">رزرو جلسهٔ آنلاین</span>
         <h1>جلسه با {{ $psychologist->name }}</h1>
-        <p class="muted">تا تکمیل سیاست مالی مرکز امکان پرداخت و ثبت نوبت وجود ندارد.</p>
+        <p class="muted">پرداخت و رزرو قطعی هنوز در دسترس نیست. این اقدام فقط زمان را به‌طور موقت نگه می‌دارد؛ بدون پرداخت، زمان به‌طور خودکار آزاد می‌شود.</p>
         <p class="muted">{{ \Illuminate\Support\Str::limit($profile->biography ?: 'روان‌شناس تأییدشدهٔ روان‌راه', 200) }}</p>
         <p class="price">{{ number_format($profile->session_price) }} تومان <span class="muted">· {{ $profile->session_duration_minutes }} دقیقه</span></p>
         <form method="post" action="{{ route('appointments.store', $psychologist) }}">
             @csrf
+            <input type="hidden" name="booking_key" value="{{ old('booking_key', $bookingKey) }}">
             <div class="field">
                 <label for="starts_at">زمان شروع جلسه</label>
                 <input id="starts_at" name="starts_at" type="datetime-local" min="{{ now()->addHour()->format('Y-m-d\TH:i') }}" value="{{ old('starts_at') }}" required>
                 <p class="help">زمان انتخابی باید در برنامهٔ کاری هفتگی روان‌شناس باشد.</p>
             </div>
-            @if($errors->has('starts_at'))<p class="error">{{ $errors->first('starts_at') }}</p>@endif
-            <button class="btn" type="submit" disabled>رزرو پرداختی موقتاً غیرفعال است</button>
+            @if($errors->any())<div class="error" role="alert">@foreach($errors->all() as $error)<p>{{ $error }}</p>@endforeach</div>@endif
+            <button class="btn" type="submit">ثبت رزرو موقت بدون پرداخت</button>
         </form>
     </section>
 </main>

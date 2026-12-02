@@ -17,11 +17,13 @@ class Appointment extends Model
         'price',
         'currency',
         'jitsi_room',
+        'booking_key',
+        'hold_expires_at',
     ];
 
     protected function casts(): array
     {
-        return ['starts_at' => 'datetime', 'ends_at' => 'datetime'];
+        return ['starts_at' => 'datetime', 'ends_at' => 'datetime', 'hold_expires_at' => 'datetime'];
     }
 
     public function client(): BelongsTo

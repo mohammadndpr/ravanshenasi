@@ -18,7 +18,7 @@ class PsychologistCalendarController extends Controller
         $filters = $request->validate([
             'date' => ['nullable', 'string', 'max:20'],
             'view' => ['nullable', Rule::in(['day', 'week', 'month'])],
-            'status' => ['nullable', Rule::in(['pending_payment', 'confirmed', 'completed', 'cancelled'])],
+            'status' => ['nullable', Rule::in(['pending_payment', 'confirmed', 'completed', 'cancelled', 'expired'])],
         ]);
         try {
             $selected = isset($filters['date']) ? PersianDate::parse($filters['date']) : now()->startOfDay();

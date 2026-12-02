@@ -14,7 +14,7 @@
             @forelse($today as $appointment)
                 <div style="display:flex;justify-content:space-between;gap:1rem;padding:.75rem 0;border-bottom:1px solid #e5e7eb;flex-wrap:wrap">
                     <span>{{ $appointment->starts_at->format('H:i') }} — {{ \Illuminate\Support\Str::of($appointment->client->name)->trim()->before(' ') }}</span>
-                    <span>نوبت: {{ ['pending_payment'=>'در انتظار پرداخت','confirmed'=>'تأییدشده','completed'=>'تکمیل‌شده','cancelled'=>'لغوشده'][$appointment->status] ?? 'نامشخص' }}؛ جلسه: {{ ['not_started'=>'شروع‌نشده','technical_issue'=>'اختلال فنی گزارش‌شده','incomplete'=>'ناتمام','completed'=>'تکمیل‌شده'][$appointment->session_status] ?? 'نامشخص' }}</span>
+                    <span>نوبت: {{ ['pending_payment'=>'در انتظار پرداخت','confirmed'=>'تأییدشده','completed'=>'تکمیل‌شده','cancelled'=>'لغوشده','expired'=>'منقضی‌شده'][$appointment->status] ?? 'نامشخص' }}؛ جلسه: {{ ['not_started'=>'شروع‌نشده','technical_issue'=>'اختلال فنی گزارش‌شده','incomplete'=>'ناتمام','completed'=>'تکمیل‌شده'][$appointment->session_status] ?? 'نامشخص' }}</span>
                 </div>
             @empty<p>برای امروز نوبتی ثبت نشده است.</p>@endforelse
             <nav aria-label="دسترسی سریع" style="display:flex;gap:1rem;margin-top:1.5rem;flex-wrap:wrap"><a href="{{ route('psychologist.calendar') }}" style="color:#2563eb">تقویم من</a><a href="{{ route('psychologist.availability.index') }}" style="color:#2563eb">ساعات کاری و مرخصی</a><a href="{{ route('psychologist.clients.index') }}" style="color:#2563eb">مراجعان من</a><a href="{{ route('psychologist.referrals.index') }}" style="color:#2563eb">ارجاع‌های ورودی</a></nav>
