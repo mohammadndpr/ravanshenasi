@@ -34,7 +34,11 @@ class AdminClinicalAssignmentController extends Controller
             $case = ClinicalCase::query()->firstOrCreate([
                 'client_id' => $appointment->client_id, 'psychologist_id' => $appointment->psychologist_id,
             ], ['status' => 'awaiting_consent']);
-            if ($case->wasRecentlyCreated) {
+            $created = $case->wasRecentlyCreated;
+            $case = ClinicalCase::query()->lockForUpdate()->findOrFail($case->id);
+            if ($created || in_array($case->status, ['consent_declined', 'consent_withdrawn'], true)) {
+                $case->status = 'awaiting_consent';
+                $case->save();
                 AuditLog::record($request->user(), 'clinical_case.consent_requested', 'clinical_case', $case->id);
                 InAppNotifications::send($case->client_id, 'clinical_consent_requested');
             }

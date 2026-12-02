@@ -53,6 +53,12 @@ class ClinicalRecordTest extends TestCase
         $this->assertDatabaseCount('session_notes', 2);
         $this->assertDatabaseHas('clinical_consent_events', ['clinical_case_id' => $case->id, 'decision' => 'withdraw']);
         $this->actingAs($psychologist)->get(route('psychologist.cases.show', $case))->assertForbidden();
+        $this->actingAs($admin)->post($url)->assertRedirect();
+        $this->assertSame('awaiting_consent', $case->fresh()->status);
+        $this->actingAs($client)->post(route('client.clinical-consents.respond', $case), ['decision' => 'accept'])->assertSessionHasErrors('consent');
+        $this->post(route('client.clinical-consents.respond', $case), ['decision' => 'accept', 'consent' => '1'])->assertRedirect();
+        $this->assertSame('open', $case->fresh()->status);
+        $this->assertDatabaseCount('clinical_consent_events', 3);
     }
 
     public function test_case_and_assessment_lists_are_closed_when_clinical_access_is_disabled(): void
