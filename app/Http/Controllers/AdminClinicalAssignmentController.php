@@ -23,6 +23,8 @@ class AdminClinicalAssignmentController extends Controller
     public function store(Request $request, Appointment $appointment): RedirectResponse
     {
         abort_unless($request->user()->is_active && $request->user()->isAdministrator(), 403);
+        abort_unless((bool) config('app.clinical_case_access_enabled'), 423, 'انتساب پرونده تا تصویب سیاست رضایت مرکز غیرفعال است.');
+
         DB::transaction(function () use ($request, $appointment): void {
             $appointment = Appointment::query()->lockForUpdate()->findOrFail($appointment->id);
             abort_unless(in_array($appointment->status, ['confirmed', 'completed'], true), 422);

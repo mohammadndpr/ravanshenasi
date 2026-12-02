@@ -9,7 +9,11 @@ class ClinicalCasePolicy
 {
     public function view(User $user, ClinicalCase $case): bool
     {
-        return $user->is_active && $user->isPsychologist() && $case->psychologist_id === $user->id && $case->status === 'open';
+        return (bool) config('app.clinical_case_access_enabled')
+            && $user->is_active
+            && $user->isPsychologist()
+            && $case->psychologist_id === $user->id
+            && $case->status === 'open';
     }
 
     public function update(User $user, ClinicalCase $case): bool
