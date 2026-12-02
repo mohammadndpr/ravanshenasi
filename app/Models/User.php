@@ -5,6 +5,10 @@ namespace App\Models;
 use Bavix\Wallet\Interfaces\Wallet;
 use Bavix\Wallet\Traits\HasWallet;
 use Filament\Models\Contracts\FilamentUser;
+use Filament\Auth\MultiFactor\App\Contracts\HasAppAuthentication;
+use Filament\Auth\MultiFactor\App\Contracts\HasAppAuthenticationRecovery;
+use Filament\Auth\MultiFactor\App\Concerns\InteractsWithAppAuthentication;
+use Filament\Auth\MultiFactor\App\Concerns\InteractsWithAppAuthenticationRecovery;
 use Filament\Panel;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -12,9 +16,9 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-class User extends Authenticatable implements FilamentUser, Wallet
+class User extends Authenticatable implements FilamentUser, Wallet, HasAppAuthentication, HasAppAuthenticationRecovery
 {
-    use HasFactory, HasWallet, Notifiable;
+    use HasFactory, HasWallet, Notifiable, InteractsWithAppAuthentication, InteractsWithAppAuthenticationRecovery;
 
     protected $fillable = ['name', 'email', 'phone', 'role', 'is_active', 'password'];
     protected $hidden = ['password', 'remember_token'];
@@ -32,6 +36,11 @@ class User extends Authenticatable implements FilamentUser, Wallet
             'client' => $this->role === 'client',
             default => false,
         };
+    }
+
+    public function notificationPreference(): HasOne
+    {
+        return $this->hasOne(NotificationPreference::class);
     }
 
     public function psychologistProfile(): HasOne

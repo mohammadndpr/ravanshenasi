@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Appointment extends Model
 {
@@ -32,4 +33,9 @@ class Appointment extends Model
     {
         return $this->belongsTo(User::class, 'psychologist_id');
     }
+    public function changeRequests(): HasMany
+    {
+        return $this->hasMany(AppointmentChangeRequest::class);
+    }
+
 }

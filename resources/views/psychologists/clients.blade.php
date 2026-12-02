@@ -9,11 +9,11 @@
 <body><main>
     <a href="{{ url('/psychologist') }}">بازگشت به پنل</a>
     <h1>مراجعان من</h1>
-    <p>مراجعانی که با شما نوبت تأییدشده یا برگزارشده دارند.</p>
-    @forelse($clients as $client)
-        <article>{{ $client->name }}</article>
+    <p>فقط پرونده‌های باز و منتسب به شما نمایش داده می‌شوند.</p>
+    @forelse($cases as $case)
+        <article><a href="{{ route('psychologist.cases.show', $case) }}">{{ $case->client->name }}</a></article>
     @empty
         <article>هنوز مراجعه‌کننده‌ای برای نمایش وجود ندارد.</article>
     @endforelse
-    {{ $clients->links() }}
+    {{ $cases->links() }}
 </main></body></html>

@@ -13,9 +13,13 @@ class AdminOverview extends StatsOverviewWidget
     protected function getStats(): array
     {
         return [
+            Stat::make('اعلان‌های خوانده‌نشده', \App\Models\UserNotification::where('user_id', auth()->id())->whereNull('read_at')->count())->url(route('notifications.index')),
             Stat::make('کاربران سامانه', User::count()),
             Stat::make('در انتظار تأیید', PsychologistProfile::where('verification_status', 'pending')->count()),
             Stat::make('نوبت‌های ثبت‌شده', Appointment::count()),
+            Stat::make('درخواست‌های نوبت', \App\Models\AppointmentChangeRequest::whereIn('status', ['pending', 'under_review'])->count())->url(route('admin.appointment-change-requests.index')),
+            Stat::make('فرم‌های ارزیابی', 'مدیریت')->url(route('admin.assessments.index')),
+            Stat::make('انتساب پرونده', 'مدیریت')->url(route('admin.clinical-assignments.index')),
         ];
     }
 }

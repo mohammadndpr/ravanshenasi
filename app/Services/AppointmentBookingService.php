@@ -3,10 +3,10 @@
 namespace App\Services;
 
 use App\Models\Appointment;
+use App\Models\AvailabilityException;
 use App\Models\User;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class AppointmentBookingService
@@ -51,6 +51,14 @@ class AppointmentBookingService
                 ]);
             }
 
+            $unavailable = AvailabilityException::query()
+                ->where('psychologist_id', $psychologist->id)
+                ->where('starts_at', '<', $endsAt)
+                ->where('ends_at', '>', $startsAt)->exists();
+            if ($unavailable) {
+                throw ValidationException::withMessages(['starts_at' => 'این زمان به دلیل مرخصی یا استثنای برنامه قابل رزرو نیست.']);
+            }
+
             $hasConflict = Appointment::query()
                 ->where('psychologist_id', $psychologist->id)
                 ->whereIn('status', ['confirmed', 'completed'])
@@ -64,25 +72,12 @@ class AppointmentBookingService
                 ]);
             }
 
-            $appointment = Appointment::create([
-                'client_id' => $client->id,
-                'psychologist_id' => $psychologist->id,
-                'starts_at' => $startsAt,
-                'ends_at' => $endsAt,
-                'status' => 'pending_payment',
-                'price' => $profile->session_price,
-                'currency' => $profile->currency,
-                'jitsi_room' => config('jitsi.room_prefix', 'ravanshenasi').'-'.Str::uuid(),
+            // The center's payout, refund, and settlement rules are not configured.
+            // Fail closed rather than transfer funds directly to the counselor.
+            throw ValidationException::withMessages([
+                'starts_at' => 'رزرو پرداختی تا تکمیل تنظیمات مالی مرکز موقتاً در دسترس نیست.',
             ]);
 
-            $client->transfer($psychologist, $profile->session_price, [
-                'appointment_id' => $appointment->id,
-                'type' => 'psychology_appointment',
-            ]);
-
-            $appointment->update(['status' => 'confirmed']);
-
-            return $appointment;
         });
     }
 }

@@ -1,0 +1,77 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Appointment;
+use App\Models\AvailabilityException;
+use App\Models\User;
+use App\Services\AppointmentBookingService;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
+use Illuminate\Validation\ValidationException;
+use Tests\TestCase;
+
+class SchedulingTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function user(string $role, string $email): User
+    {
+        return User::create(['name' => 'Test', 'email' => $email, 'password' => 'password123', 'role' => $role, 'is_active' => true]);
+    }
+
+    private function appointment(User $psychologist, User $client, Carbon $start): Appointment
+    {
+        return Appointment::create(['psychologist_id' => $psychologist->id, 'client_id' => $client->id, 'starts_at' => $start, 'ends_at' => $start->copy()->addHour(), 'status' => 'confirmed', 'price' => 1000, 'currency' => 'IRT']);
+    }
+
+    public function test_change_request_is_scoped_to_own_appointment_and_does_not_cancel_it(): void
+    {
+        $psychologist = $this->user('psychologist', 'one@example.test');
+        $other = $this->user('psychologist', 'two@example.test');
+        $client = $this->user('client', 'client@example.test');
+        $appointment = $this->appointment($psychologist, $client, now()->addDays(2));
+        $payload = ['type' => 'cancel', 'reason' => 'illness'];
+
+        $this->actingAs($other)->post(route('appointments.change-requests.store', $appointment), $payload)->assertNotFound();
+        $this->actingAs($psychologist)->post(route('appointments.change-requests.store', $appointment), $payload)->assertRedirect();
+        $this->assertDatabaseHas('appointment_change_requests', ['appointment_id' => $appointment->id, 'requested_by' => $psychologist->id, 'status' => 'pending']);
+        $this->assertSame('confirmed', $appointment->fresh()->status);
+        $this->assertDatabaseHas('audit_logs', ['actor_id' => $psychologist->id, 'action' => 'appointment.change_requested']);
+        $this->actingAs($psychologist)->post(route('appointments.change-requests.store', $appointment), $payload)->assertSessionHasErrors('type');
+        $this->assertDatabaseCount('appointment_change_requests', 1);
+    }
+
+    public function test_conflicting_time_off_is_rejected_without_cancelling_existing_appointment(): void
+    {
+        $psychologist = $this->user('psychologist', 'one@example.test');
+        $client = $this->user('client', 'client@example.test');
+        $start = now()->addDays(2)->startOfHour();
+        $appointment = $this->appointment($psychologist, $client, $start);
+        $this->actingAs($psychologist)->post(route('psychologist.availability.exceptions.store'), [
+            'starts_at' => $start->format('Y-m-d\TH:i'), 'ends_at' => $start->copy()->addHours(2)->format('Y-m-d\TH:i'), 'type' => 'leave',
+        ])->assertSessionHasErrors('starts_at');
+        $this->assertDatabaseCount('availability_exceptions', 0);
+        $this->assertSame('confirmed', $appointment->fresh()->status);
+    }
+
+    public function test_time_off_prevents_booking(): void
+    {
+        $psychologist = $this->user('psychologist', 'one@example.test');
+        $client = $this->user('client', 'client@example.test');
+        $start = now()->addDays(2)->startOfDay()->addHours(10);
+        $psychologist->psychologistProfile()->create(['verification_status' => 'approved', 'session_price' => 1000, 'session_duration_minutes' => 50]);
+        $psychologist->availabilities()->create(['weekday' => $start->dayOfWeek, 'starts_at' => '09:00', 'ends_at' => '12:00', 'is_active' => true]);
+        AvailabilityException::create(['psychologist_id' => $psychologist->id, 'starts_at' => $start->copy()->subMinute(), 'ends_at' => $start->copy()->addHour(), 'type' => 'leave']);
+        $this->expectException(ValidationException::class);
+        app(AppointmentBookingService::class)->book($client, $psychologist->id, $start);
+    }
+
+    public function test_overlapping_weekly_hours_are_rejected(): void
+    {
+        $psychologist = $this->user('psychologist', 'one@example.test');
+        $psychologist->availabilities()->create(['weekday' => 1, 'starts_at' => '09:00', 'ends_at' => '11:00', 'is_active' => true]);
+        $this->actingAs($psychologist)->post(route('psychologist.availability.store'), ['weekday' => 1, 'starts_at' => '10:00', 'ends_at' => '12:00'])->assertSessionHasErrors('starts_at');
+        $this->assertDatabaseCount('psychologist_availabilities', 1);
+    }
+}

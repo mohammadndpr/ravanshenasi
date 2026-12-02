@@ -25,8 +25,30 @@
             $statusLabels = ['pending_payment' => 'در انتظار پرداخت', 'confirmed' => 'تأییدشده', 'completed' => 'برگزارشده', 'cancelled' => 'لغوشده'];
         @endphp
         <article class="card">
-            <div><h2>{{ auth()->user()->role === 'client' ? 'روان‌شناس' : 'مراجع' }}: {{ $otherParty->name }}</h2><div class="muted">{{ $appointment->starts_at->copy()->timezone(config('app.timezone'))->format('Y/m/d · H:i') }} تا {{ $appointment->ends_at->copy()->timezone(config('app.timezone'))->format('H:i') }} · {{ number_format($appointment->price) }} تومان</div><span class="badge">{{ $statusLabels[$appointment->status] ?? $appointment->status }}</span></div>
-            <div>@if($canJoin)<a class="btn" href="{{ route('appointments.meeting', $appointment) }}">ورود به جلسهٔ آنلاین</a>@elseif($appointment->status === 'confirmed' && $appointment->starts_at->isFuture())<span class="disabled">ورود نزدیک زمان جلسه فعال می‌شود</span>@endif</div>
+            <div><h2>{{ auth()->user()->role === 'client' ? 'روان‌شناس' : 'مراجع' }}: {{ $otherParty->name }}</h2><div class="muted">{{ $appointment->starts_at->copy()->timezone(config('app.timezone'))->format('Y/m/d · H:i') }} تا {{ $appointment->ends_at->copy()->timezone(config('app.timezone'))->format('H:i') }} · {{ number_format($appointment->price) }} تومان</div><span class="badge">{{ $statusLabels[$appointment->status] ?? $appointment->status }}</span> <span class="badge">جلسه: {{ ['not_started'=>'شروع‌نشده','technical_issue'=>'گزارش اختلال فنی','incomplete'=>'گزارش ناتمام'][$appointment->session_status] ?? 'نامشخص' }}</span></div>
+            <div>@if($appointment->status === 'confirmed')<a class="btn" href="{{ route('appointments.meeting', $appointment) }}">آماده‌سازی جلسه</a>@endif</div>
+            @if(auth()->user()->role === 'psychologist')
+                @foreach($appointment->changeRequests->sortByDesc('id') as $changeRequest)
+                    <div style="grid-column:1/-1"><strong>درخواست {{ $changeRequest->type === 'cancel' ? 'لغو' : 'تغییر' }}:</strong> {{ ['pending'=>'در انتظار بررسی','under_review'=>'در حال بررسی','rejected'=>'ردشده'][$changeRequest->status] ?? 'نامشخص' }}
+                    @if($changeRequest->proposed_starts_at) — زمان پیشنهادی: {{ $changeRequest->proposed_starts_at->format('Y/m/d H:i') }} @endif
+                    @if($changeRequest->review_note)<p>پاسخ مدیر: {{ $changeRequest->review_note }}</p>@endif
+                    @foreach($changeRequest->events as $event)<p class="muted">{{ $event->actor->name }} — {{ ['pending'=>'ثبت درخواست','under_review'=>'شروع بررسی','rejected'=>'رد درخواست'][$event->after_status] ?? 'تغییر وضعیت' }} — {{ $event->created_at->format('Y/m/d H:i') }}</p>@endforeach
+                    </div>
+                @endforeach
+            @endif
+            @if(auth()->user()->role === 'psychologist' && $appointment->status === 'confirmed' && $appointment->starts_at->isFuture())
+                <details style="grid-column:1/-1"><summary>درخواست تغییر یا لغو</summary>
+                    <p class="muted">این درخواست نوبت یا پرداخت را تغییر نمی‌دهد و نیاز به بررسی دارد. اطلاعات بالینی را در توضیح وارد نکنید.</p>
+                    <form method="post" action="{{ route('appointments.change-requests.store', $appointment) }}" onsubmit="return confirm('درخواست برای بررسی ارسال شود؟')">
+                        @csrf
+                        <label>نوع درخواست <select name="type" required><option value="reschedule">تغییر زمان</option><option value="cancel">لغو</option></select></label>
+                        <label>زمان پیشنهادی برای تغییر <input name="proposed_starts_at" type="datetime-local"></label>
+                        <label>علت <select name="reason" required><option value="client_request">درخواست مراجع</option><option value="schedule_change">تغییر برنامه</option><option value="illness">بیماری</option><option value="technical">مشکل فنی</option><option value="other">سایر</option></select></label>
+                        <label>توضیح (برای سایر اجباری) <input name="explanation" maxlength="1000"></label>
+                        <button class="btn" type="submit">ثبت درخواست</button>
+                    </form>
+                </details>
+            @endif
         </article>
     @empty
         <div class="empty">هنوز نوبتی ثبت نشده است.</div>
