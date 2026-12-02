@@ -16,7 +16,7 @@ return new class extends Migration
             $table->time('ends_at');
             $table->boolean('is_active')->default(true);
             $table->timestamps();
-            $table->index(['psychologist_id', 'weekday', 'is_active']);
+            $table->index(['psychologist_id', 'weekday', 'is_active'], 'psych_availability_day_active_idx');
         });
     }
 
