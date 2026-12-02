@@ -85,7 +85,7 @@ class ReferralController extends Controller
                 ->where('target_id', $referral->target_id)->where('status', 'accepted')->exists()) {
                 $targetCase = ClinicalCase::query()->where('client_id', $referral->client_id)
                     ->where('psychologist_id', $referral->target_id)->lockForUpdate()->first();
-                if ($targetCase && $targetCase->referral_managed && $targetCase->status === 'open') {
+                if ($targetCase && $targetCase->referral_managed && in_array($targetCase->status, ['open', 'awaiting_consent'], true)) {
                     CancelPendingReferrals::forCase($targetCase);
                     CancelPendingAssessments::forCase($targetCase, $request->user());
                     $targetCase->status = 'consent_withdrawn';
@@ -131,14 +131,16 @@ class ReferralController extends Controller
             $sourceCase = ClinicalCase::query()->lockForUpdate()->findOrFail($referral->clinical_case_id);
             abort_unless($sourceCase->status === 'open' && $sourceCase->client_id === $referral->client_id && $sourceCase->psychologist_id === $referral->source_id, 409);
             if ($data['decision'] === 'accept') {
-                $case = ClinicalCase::query()->firstOrCreate(['client_id' => $referral->client_id, 'psychologist_id' => $referral->target_id], ['status' => 'open']);
+                $case = ClinicalCase::query()->firstOrCreate(['client_id' => $referral->client_id, 'psychologist_id' => $referral->target_id], ['status' => 'awaiting_consent']);
                 if ($case->wasRecentlyCreated) {
                     $case->referral_managed = true;
                     $case->save();
+                    InAppNotifications::send($case->client_id, 'clinical_consent_requested');
                 } elseif ($case->referral_managed && $case->status === 'consent_withdrawn') {
-                    $case->status = 'open';
+                    $case->status = 'awaiting_consent';
                     $case->save();
-                } elseif ($case->status !== 'open') {
+                    InAppNotifications::send($case->client_id, 'clinical_consent_requested');
+                } elseif (! in_array($case->status, ['open', 'awaiting_consent'], true)) {
                     throw ValidationException::withMessages(['decision' => 'پروندهٔ مقصد بسته است؛ برای بررسی با مدیریت تماس بگیرید.']);
                 }
             }

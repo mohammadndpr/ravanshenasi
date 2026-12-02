@@ -43,9 +43,6 @@ class ClientClinicalConsentController extends Controller
             } else {
                 abort_unless($case->status === 'awaiting_consent', 409);
                 $case->status = $data['decision'] === 'accept' ? 'open' : 'consent_declined';
-                if ($data['decision'] === 'accept') {
-                    $case->referral_managed = false;
-                }
             }
             $case->save();
             DB::table('clinical_consent_events')->insert([

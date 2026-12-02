@@ -61,6 +61,7 @@ class AdminClinicalAssignmentController extends Controller
             $case = ClinicalCase::query()->lockForUpdate()->findOrFail($case->id);
             if ($created || in_array($case->status, ['consent_declined', 'consent_withdrawn', 'closed'], true)) {
                 $case->status = 'awaiting_consent';
+                $case->referral_managed = false;
                 $case->save();
                 AuditLog::record($request->user(), 'clinical_case.consent_requested', 'clinical_case', $case->id);
                 InAppNotifications::send($case->client_id, 'clinical_consent_requested');

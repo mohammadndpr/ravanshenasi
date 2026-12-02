@@ -45,7 +45,7 @@ class ReferralTest extends TestCase
         $this->actingAs($target)->get(route('psychologist.referrals.index'))->assertOk()->assertSee('confidential referral');
         $this->actingAs($other)->post(route('psychologist.referrals.respond', $referral), ['decision' => 'accept'])->assertNotFound();
         $this->actingAs($target)->post(route('psychologist.referrals.respond', $referral), ['decision' => 'accept'])->assertRedirect();
-        $this->assertDatabaseHas('clinical_cases', ['client_id' => $client->id, 'psychologist_id' => $target->id, 'status' => 'open']);
+        $this->assertDatabaseHas('clinical_cases', ['client_id' => $client->id, 'psychologist_id' => $target->id, 'status' => 'awaiting_consent']);
         $this->actingAs($target)->get(route('psychologist.cases.show', $case))->assertForbidden();
         $this->post(route('psychologist.referrals.respond', $referral), ['decision' => 'accept'])->assertStatus(409);
     }
@@ -62,7 +62,9 @@ class ReferralTest extends TestCase
         $this->actingAs($client)->post(route('client.referrals.consent', $referral), ['decision' => 'accept'])->assertRedirect();
         $this->actingAs($target)->post(route('psychologist.referrals.respond', $referral), ['decision' => 'accept'])->assertRedirect();
         $targetCase = ClinicalCase::where('client_id', $client->id)->where('psychologist_id', $target->id)->firstOrFail();
-        $this->get(route('psychologist.cases.show', $targetCase))->assertOk();
+        $this->get(route('psychologist.cases.show', $targetCase))->assertForbidden();
+        $this->actingAs($client)->post(route('client.clinical-consents.respond', $targetCase), ['decision' => 'accept', 'consent' => '1'])->assertRedirect();
+        $this->actingAs($target)->get(route('psychologist.cases.show', $targetCase))->assertOk();
         $this->actingAs($other)->post(route('client.referrals.consent', $referral), ['decision' => 'withdraw'])->assertNotFound();
         $this->actingAs($client)->get(route('client.referrals.index'))->assertSee('ارجاع پذیرفته شده است');
         $this->post(route('client.referrals.consent', $referral), ['decision' => 'withdraw'])->assertRedirect();

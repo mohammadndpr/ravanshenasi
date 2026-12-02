@@ -3,7 +3,7 @@
 @if(session('status'))<p role="status">{{ session('status') }}</p>@endif
 @if($errors->any())<div role="alert">{{ $errors->first() }}</div>@endif
 @forelse($cases as $case)<article><h2>مشاور: {{ $case->psychologist->name }}</h2>
-<p>نسخهٔ ۱: با موافقت، این مشاور به پروندهٔ مستقل شما نزد خود، یادداشت‌های همان پرونده و اطلاعات مرتبط با جلسات دسترسی خواهد داشت. یادداشت‌های مشاوران دیگر منتقل نمی‌شوند. می‌توانید بعداً رضایت را پس بگیرید؛ دسترسی بعدی بسته می‌شود و داده‌های ثبت‌شده حذف نمی‌شوند.</p>
+<p>نسخهٔ ۱: با موافقت، این مشاور به پروندهٔ مستقل شما نزد خود، یادداشت‌های همان پرونده و اطلاعات مرتبط با جلسات دسترسی خواهد داشت. یادداشت‌های مشاوران دیگر منتقل نمی‌شوند. می‌توانید بعداً رضایت را پس بگیرید؛ دسترسی بعدی بسته می‌شود و داده‌های ثبت‌شده حذف نمی‌شوند. اگر این پرونده از ارجاع ساخته شده باشد، پس‌گرفتن آخرین رضایت ارجاع فعال نیز دسترسی مشاور مقصد را می‌بندد.</p>
 <form method="post" action="{{ route('client.clinical-consents.respond', $case) }}">@csrf
 @if($case->status === 'awaiting_consent')<label><input type="checkbox" name="consent" value="1"> متن بالا را خوانده‌ام و موافقم.</label><button name="decision" value="accept">موافقت</button> <button name="decision" value="decline" formnovalidate>عدم موافقت</button>
 @else<p>دسترسی این مشاور فعال است.</p><button name="decision" value="withdraw">پس‌گرفتن رضایت</button>@endif</form></article>
