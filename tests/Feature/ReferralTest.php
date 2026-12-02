@@ -50,6 +50,43 @@ class ReferralTest extends TestCase
         $this->post(route('psychologist.referrals.respond', $referral), ['decision' => 'accept'])->assertStatus(409);
     }
 
+    public function test_withdrawal_after_acceptance_closes_only_referral_managed_case(): void
+    {
+        $source = $this->user('psychologist', 'src@example.test');
+        $target = $this->user('psychologist', 'dest@example.test');
+        $client = $this->user('client', 'person@example.test');
+        $other = $this->user('client', 'other-person@example.test');
+        $case = ClinicalCase::create(['client_id' => $client->id, 'psychologist_id' => $source->id, 'status' => 'open']);
+        $this->actingAs($source)->post(route('psychologist.referrals.store', $case), ['target_id' => $target->id, 'reason' => 'other'])->assertRedirect();
+        $referral = Referral::firstOrFail();
+        $this->actingAs($client)->post(route('client.referrals.consent', $referral), ['decision' => 'accept'])->assertRedirect();
+        $this->actingAs($target)->post(route('psychologist.referrals.respond', $referral), ['decision' => 'accept'])->assertRedirect();
+        $targetCase = ClinicalCase::where('client_id', $client->id)->where('psychologist_id', $target->id)->firstOrFail();
+        $this->get(route('psychologist.cases.show', $targetCase))->assertOk();
+        $this->actingAs($other)->post(route('client.referrals.consent', $referral), ['decision' => 'withdraw'])->assertNotFound();
+        $this->actingAs($client)->get(route('client.referrals.index'))->assertSee('ارجاع پذیرفته شده است');
+        $this->post(route('client.referrals.consent', $referral), ['decision' => 'withdraw'])->assertRedirect();
+        $this->assertSame('consent_withdrawn', $targetCase->fresh()->status);
+        $this->assertNotNull($referral->fresh()->withdrawn_at);
+        $this->actingAs($target)->get(route('psychologist.cases.show', $targetCase))->assertForbidden();
+        $this->assertSame('open', $case->fresh()->status);
+    }
+
+    public function test_withdrawing_referral_does_not_close_a_preexisting_case(): void
+    {
+        $source = $this->user('psychologist', 's2@example.test');
+        $target = $this->user('psychologist', 't2@example.test');
+        $client = $this->user('client', 'c2@example.test');
+        $case = ClinicalCase::create(['client_id' => $client->id, 'psychologist_id' => $source->id, 'status' => 'open']);
+        $existing = ClinicalCase::create(['client_id' => $client->id, 'psychologist_id' => $target->id, 'status' => 'open']);
+        $this->actingAs($source)->post(route('psychologist.referrals.store', $case), ['target_id' => $target->id, 'reason' => 'other'])->assertRedirect();
+        $referral = Referral::firstOrFail();
+        $this->actingAs($client)->post(route('client.referrals.consent', $referral), ['decision' => 'accept'])->assertRedirect();
+        $this->actingAs($target)->post(route('psychologist.referrals.respond', $referral), ['decision' => 'accept'])->assertRedirect();
+        $this->actingAs($client)->post(route('client.referrals.consent', $referral), ['decision' => 'withdraw'])->assertRedirect();
+        $this->assertSame('open', $existing->fresh()->status);
+    }
+
     public function test_withdrawn_consent_prevents_acceptance(): void
     {
         $source = $this->user('psychologist', 'source@example.test');
