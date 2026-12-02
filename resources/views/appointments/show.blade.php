@@ -37,6 +37,17 @@
         <p class="muted">این صفحه اطلاعات تماس و محتوای پروندهٔ بالینی را نمایش نمی‌دهد.</p>
     </section>
 
+    <section class="card" aria-labelledby="appointment-events">
+        <h2 id="appointment-events">تاریخچهٔ رزرو</h2>
+        @forelse($appointmentEvents as $event)
+            @php($eventDate = \Illuminate\Support\Carbon::parse($event->created_at, config('app.timezone')))
+            <p>{{ ['hold_created'=>'رزرو موقت ثبت شد','hold_released'=>'رزرو موقت آزاد شد','hold_expired'=>'مهلت رزرو موقت پایان یافت'][$event->action] ?? 'وضعیت رزرو به‌روزرسانی شد' }} · {{ $event->actor_id === null ? 'سامانه' : ($event->actor_id === $appointment->client_id ? 'مراجع' : ($event->actor_id === $appointment->psychologist_id ? 'مشاور' : 'کاربر مجاز')) }} · {{ \App\Support\PersianDate::format($eventDate) }} {{ $eventDate->copy()->timezone(config('app.timezone'))->format('H:i') }}</p>
+        @empty
+            <p class="muted">رویدادی برای این نوبت ثبت نشده است؛ نوبت‌های قدیمی ممکن است تاریخچهٔ کامل نداشته باشند.</p>
+        @endforelse
+        {{ $appointmentEvents->links() }}
+    </section>
+
     @if(!$isClient && $appointment->changeRequests->isNotEmpty())
         <section class="card"><h2>درخواست‌های تغییر یا لغو</h2>
             @foreach($appointment->changeRequests->sortByDesc('id') as $changeRequest)

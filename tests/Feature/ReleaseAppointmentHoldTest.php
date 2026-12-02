@@ -37,6 +37,8 @@ class ReleaseAppointmentHoldTest extends TestCase
         $this->assertSame('cancelled', $hold->fresh()->status);
         $this->assertSame(1, \Illuminate\Support\Facades\DB::table('appointment_events')->where('appointment_id', $hold->id)->where('action', 'hold_released')->count());
         $this->assertDatabaseHas('audit_logs', ['actor_id' => $client->id, 'action' => 'appointment.hold_released']);
+        $this->get(route('appointments.show', $hold))->assertOk()->assertHeader('Cache-Control', 'no-store, private')->assertSee('رزرو موقت ثبت شد')->assertSee('رزرو موقت آزاد شد');
+        $this->actingAs($other)->get(route('appointments.show', $hold))->assertNotFound();
         $this->assertDatabaseCount('transactions', 0);
         $this->assertDatabaseCount('transfers', 0);
         $replacement = $booking->hold($other, $psychologist->id, $start, (string) Str::uuid());

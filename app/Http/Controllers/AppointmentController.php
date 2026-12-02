@@ -129,10 +129,12 @@ class AppointmentController extends Controller
 
         AuditLog::record($user, 'appointment.viewed', 'appointment', $appointment->id);
         $appointment->load(['client:id,name', 'psychologist:id,name', 'changeRequests.events.actor:id,name']);
-        $meetingEvents = \Illuminate\Support\Facades\DB::table('meeting_events')
+        $appointmentEvents = DB::table('appointment_events')->where('appointment_id', $appointment->id)
+            ->orderByDesc('id')->paginate(25, ['*'], 'events_page')->withQueryString();
+        $meetingEvents = DB::table('meeting_events')
             ->where('appointment_id', $appointment->id)->orderBy('id')->get();
 
-        return response()->view('appointments.show', compact('appointment', 'meetingEvents'))
+        return response()->view('appointments.show', compact('appointment', 'meetingEvents', 'appointmentEvents'))
             ->header('Cache-Control', 'no-store, private');
     }
 
