@@ -86,8 +86,13 @@ class SchedulingTest extends TestCase
             app(AppointmentBookingService::class)->hold($client, $psychologist->id, $start->copy()->addWeeks(2), (string) \Illuminate\Support\Str::uuid());
             $this->fail('A recurring exception must block a hold.');
         } catch (ValidationException $exception) {
-            $this->assertArrayHasKey('starts_at', $exception->errors());
+            $this->assertSame('این زمان به دلیل مرخصی یا استثنای برنامه قابل رزرو نیست.', $exception->errors()['starts_at'][0]);
         }
+        $third = AvailabilityException::where('psychologist_id', $psychologist->id)->orderBy('starts_at')->get()[2];
+        $this->delete(route('psychologist.availability.exceptions.destroy', $third))->assertRedirect();
+        $this->assertDatabaseCount('availability_exceptions', 2);
+        $hold = app(AppointmentBookingService::class)->hold($client, $psychologist->id, $start->copy()->addWeeks(2), (string) \Illuminate\Support\Str::uuid());
+        $this->assertSame('pending_payment', $hold->status);
     }
 
     public function test_overlapping_weekly_hours_are_rejected(): void
