@@ -12,6 +12,7 @@ use App\Http\Middleware\EnsureSensitiveReauthentication;
 use App\Http\Controllers\UserNotificationController;
 use App\Http\Controllers\NotificationPreferenceController;
 use App\Http\Controllers\AppointmentController;
+use App\Http\Controllers\AppointmentHoldController;
 use App\Http\Controllers\AvailabilityExceptionController;
 use App\Http\Controllers\AppointmentChangeRequestController;
 use App\Http\Controllers\AppointmentMeetingController;
@@ -41,6 +42,7 @@ Route::middleware(['auth', \App\Http\Middleware\EnsureMfaVerified::class])->grou
     Route::post('/notifications/{notification}/read', [UserNotificationController::class, 'read'])->name('notifications.read');
     Route::get('/psychologists/{psychologist}/appointments/create', [AppointmentController::class, 'create'])->name('appointments.create');
     Route::post('/psychologists/{psychologist}/appointments', [AppointmentController::class, 'store'])->middleware('throttle:10,1')->name('appointments.store');
+    Route::post('/appointments/{appointment}/release-hold', [AppointmentHoldController::class, 'release'])->name('appointments.hold.release');
     Route::post('/appointments/{appointment}/change-requests', [AppointmentChangeRequestController::class, 'store'])->name('appointments.change-requests.store');
     Route::get('/appointments', [AppointmentController::class, 'index'])->name('appointments.index');
     Route::get('/appointments/{appointment}/meeting', [AppointmentMeetingController::class, 'show'])->name('appointments.meeting');

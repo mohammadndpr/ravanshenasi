@@ -27,6 +27,9 @@
         <article class="card">
             <div><h2>{{ auth()->user()->role === 'client' ? 'روان‌شناس' : 'مراجع' }}: {{ $otherParty->name }}</h2><div class="muted">{{ $appointment->starts_at->copy()->timezone(config('app.timezone'))->format('Y/m/d · H:i') }} تا {{ $appointment->ends_at->copy()->timezone(config('app.timezone'))->format('H:i') }} · {{ number_format($appointment->price) }} تومان</div><span class="badge">{{ $statusLabels[$appointment->status] ?? $appointment->status }}</span> @if($appointment->status === 'pending_payment' && $appointment->hold_expires_at)<span class="badge">مهلت رزرو موقت: {{ $appointment->hold_expires_at->format('Y/m/d H:i') }} — پرداخت هنوز در دسترس نیست</span>@endif <span class="badge">جلسه: {{ ['not_started'=>'شروع‌نشده','technical_issue'=>'گزارش اختلال فنی','incomplete'=>'گزارش ناتمام'][$appointment->session_status] ?? 'نامشخص' }}</span></div>
             <div>@if($appointment->status === 'confirmed')<a class="btn" href="{{ route('appointments.meeting', $appointment) }}">آماده‌سازی جلسه</a>@endif</div>
+            @if(auth()->user()->role === 'client' && $appointment->status === 'pending_payment' && $appointment->booking_key && $appointment->hold_expires_at?->isFuture())
+                <form method="post" action="{{ route('appointments.hold.release', $appointment) }}" onsubmit="return confirm('رزرو موقت پرداخت‌نشده آزاد شود؟')" style="grid-column:1/-1">@csrf<button class="btn" type="submit">آزادکردن رزرو موقت</button></form>
+            @endif
             @if(auth()->user()->role === 'psychologist')
                 @foreach($appointment->changeRequests->sortByDesc('id') as $changeRequest)
                     <div style="grid-column:1/-1"><strong>درخواست {{ $changeRequest->type === 'cancel' ? 'لغو' : 'تغییر' }}:</strong> {{ ['pending'=>'در انتظار بررسی','under_review'=>'در حال بررسی','rejected'=>'ردشده'][$changeRequest->status] ?? 'نامشخص' }}
