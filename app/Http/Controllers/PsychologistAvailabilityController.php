@@ -101,8 +101,8 @@ class PsychologistAvailabilityController extends Controller
                         ->whereKeyNot($availability->id)->where('is_active', true)->where('weekday', $start->dayOfWeek)
                         ->where(fn ($q) => $q->whereNull('valid_from')->orWhereDate('valid_from', '<=', $date))
                         ->where(fn ($q) => $q->whereNull('valid_until')->orWhereDate('valid_until', '>=', $date))
-                        ->whereRaw('time(starts_at) <= time(?)', [$start->format('H:i:s')])
-                        ->whereRaw('time(ends_at) >= time(?)', [$end->format('H:i:s')])->exists();
+                        ->whereTime('starts_at', '<=', $start->format('H:i:s'))
+                        ->whereTime('ends_at', '>=', $end->format('H:i:s'))->exists();
                     if (! $alternative) {
                         throw ValidationException::withMessages(['availability' => 'این برنامه نوبت فعال دارد؛ ابتدا برای تغییر نوبت اقدام کنید.']);
                     }
