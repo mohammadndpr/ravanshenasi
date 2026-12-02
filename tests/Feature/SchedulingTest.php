@@ -83,7 +83,7 @@ class SchedulingTest extends TestCase
         $psychologist->psychologistProfile()->create(['verification_status' => 'approved', 'session_price' => 1000, 'session_duration_minutes' => 50]);
         $psychologist->availabilities()->create(['weekday' => $start->dayOfWeek, 'starts_at' => '09:00', 'ends_at' => '12:00', 'is_active' => true]);
         try {
-            app(AppointmentBookingService::class)->hold($client, $psychologist->id, $start->copy()->addWeeks(2), (string) \\Illuminate\\Support\\Str::uuid());
+            app(AppointmentBookingService::class)->hold($client, $psychologist->id, $start->copy()->addWeeks(2), (string) \Illuminate\Support\Str::uuid());
             $this->fail('A recurring exception must block a hold.');
         } catch (ValidationException $exception) {
             $this->assertArrayHasKey('starts_at', $exception->errors());
