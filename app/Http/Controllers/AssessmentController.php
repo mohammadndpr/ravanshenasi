@@ -42,6 +42,7 @@ class AssessmentController extends Controller
                 if ($data['decision'] === 'decline') {
                     $assessment->status = 'declined';
                 } else {
+                    abort_unless((bool) config('app.clinical_case_access_enabled'), 423);
                     $count = count($assessment->template->questions);
                     $validated = $request->validate(['consent' => ['accepted'], 'responses' => ['required', 'array', 'size:'.$count], 'responses.*' => ['required', 'string', 'max:10000']]);
                     if (array_keys($validated['responses']) !== range(0, $count - 1)) {

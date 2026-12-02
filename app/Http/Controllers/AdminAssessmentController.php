@@ -24,7 +24,9 @@ class AdminAssessmentController extends Controller
     {
         $this->authorizeAdmin($request);
         $templates = AssessmentTemplate::query()->latest('id')->get();
-        $cases = ClinicalCase::query()->where('status', 'open')->with('client:id,name')->orderByDesc('id')->get();
+        $cases = config('app.clinical_case_access_enabled')
+            ? ClinicalCase::query()->where('status', 'open')->with('client:id,name')->orderByDesc('id')->get()
+            : collect();
         return response()->view('admin.assessments', compact('templates', 'cases'))->header('Cache-Control', 'no-store, private');
     }
 
@@ -46,6 +48,7 @@ class AdminAssessmentController extends Controller
     public function assign(Request $request): RedirectResponse
     {
         $this->authorizeAdmin($request);
+        abort_unless((bool) config('app.clinical_case_access_enabled'), 423);
         $data = $request->validate(['clinical_case_id' => ['required', 'integer'], 'assessment_template_id' => ['required', 'integer']]);
         DB::transaction(function () use ($request, $data): void {
             $case = ClinicalCase::query()->lockForUpdate()->findOrFail($data['clinical_case_id']);

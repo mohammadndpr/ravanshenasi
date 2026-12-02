@@ -41,6 +41,30 @@ class AssessmentTest extends TestCase
         $this->assertSame('withdrawn', $submitted->fresh()->status);
     }
 
+    public function test_disabled_clinical_access_blocks_new_collection_but_allows_withdrawal(): void
+    {
+        $admin = $this->user('admin', 'off-admin@example.test');
+        $doctor = $this->user('psychologist', 'off-doctor@example.test');
+        $client = $this->user('client', 'off-client@example.test');
+        $case = ClinicalCase::create(['client_id' => $client->id, 'psychologist_id' => $doctor->id, 'status' => 'open']);
+        $this->actingAs($admin)->post(route('admin.assessments.templates.store'), ['title' => 'Form', 'purpose' => 'Care', 'questions' => 'Q1'])->assertRedirect();
+        $template = AssessmentTemplate::firstOrFail();
+        $assign = ['clinical_case_id' => $case->id, 'assessment_template_id' => $template->id];
+        $this->post(route('admin.assessments.assign'), $assign)->assertRedirect();
+        $submitted = AssessmentAssignment::firstOrFail();
+        $this->actingAs($client)->post(route('client.assessments.respond', $submitted), ['decision' => 'submit', 'consent' => '1', 'responses' => ['private']])->assertRedirect();
+        $this->actingAs($admin)->post(route('admin.assessments.assign'), $assign)->assertRedirect();
+        $pending = AssessmentAssignment::orderByDesc('id')->firstOrFail();
+        config(['app.clinical_case_access_enabled' => false]);
+        $this->post(route('admin.assessments.assign'), $assign)->assertStatus(423);
+        $this->actingAs($client)->get(route('client.assessments.index'))->assertSee('ثبت پاسخ تا فعال‌شدن دسترسی بالینی غیرفعال است.');
+        $this->post(route('client.assessments.respond', $pending), ['decision' => 'submit', 'consent' => '1', 'responses' => ['not saved']])->assertStatus(423);
+        $this->assertNull($pending->fresh()->responses);
+        $this->post(route('client.assessments.respond', $pending), ['decision' => 'decline'])->assertRedirect();
+        $this->post(route('client.assessments.respond', $submitted), ['decision' => 'withdraw'])->assertRedirect();
+        $this->assertSame('withdrawn', $submitted->fresh()->status);
+    }
+
     public function test_assessment_requires_consent_and_access_is_scoped_and_revocable(): void
     {
         $admin = $this->user('admin', 'admin@example.test');
