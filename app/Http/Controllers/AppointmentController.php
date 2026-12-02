@@ -11,6 +11,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Response;
 use Illuminate\View\View;
 use Illuminate\Validation\ValidationException;
@@ -34,10 +35,22 @@ class AppointmentController extends Controller
             'change_status' => ['nullable', 'in:open,pending,under_review,rejected'],
             'change_reason' => ['nullable', 'in:client_request,schedule_change,illness,technical,other'],
             'needs_note' => ['nullable', 'in:1'],
+            'out_of_hours' => ['nullable', 'in:1'],
         ]);
         if (($filters['needs_note'] ?? null) === '1') {
             abort_unless($request->user()->is_active && $request->user()->isPsychologist(), 403);
             abort_unless((bool) config('app.clinical_case_access_enabled'), 423);
+        }
+        if (($filters['out_of_hours'] ?? null) === '1') {
+            abort_unless($request->user()->is_active && $request->user()->isPsychologist(), 403);
+        }
+        $weekdaySql = match (DB::connection()->getDriverName()) {
+            'sqlite' => "CAST(strftime('%w', appointments.starts_at) AS INTEGER)",
+            'mysql' => '(DAYOFWEEK(appointments.starts_at) - 1)',
+            default => null,
+        };
+        if (($filters['out_of_hours'] ?? null) === '1' && $weekdaySql === null) {
+            abort(501, 'این فیلتر برای پایگاه دادهٔ فعلی پشتیبانی نمی‌شود.');
         }
         $dates = [];
         foreach (['from', 'until', 'booked_from', 'booked_until'] as $key) {
@@ -79,6 +92,15 @@ class AppointmentController extends Controller
                     ->when($filters['change_status'] ?? null, fn ($q, $status) => $status === 'open' ? $q->whereIn('status', ['pending', 'under_review']) : $q->where('status', $status))
                     ->when($filters['change_reason'] ?? null, fn ($q, $reason) => $q->where('reason', $reason)))
             )
+            ->when(($filters['out_of_hours'] ?? null) === '1', fn ($query) => $query
+                ->where(fn ($outside) => $outside
+                    ->whereRaw('date(appointments.starts_at) <> date(appointments.ends_at)')
+                    ->orWhereNotExists(fn ($availability) => $availability->selectRaw('1')->from('psychologist_availabilities')
+                        ->whereColumn('psychologist_availabilities.psychologist_id', 'appointments.psychologist_id')
+                        ->where('psychologist_availabilities.is_active', true)
+                        ->whereRaw('psychologist_availabilities.weekday = '.$weekdaySql)
+                        ->whereRaw('psychologist_availabilities.starts_at <= time(appointments.starts_at)')
+                        ->whereRaw('psychologist_availabilities.ends_at >= time(appointments.ends_at)'))))
             ->when(($filters['needs_note'] ?? null) === '1', fn ($query) => $query
                 ->whereIn('appointments.status', ['confirmed', 'completed'])
                 ->where('appointments.ends_at', '<=', now())

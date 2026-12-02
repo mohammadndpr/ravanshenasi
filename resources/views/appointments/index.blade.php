@@ -21,6 +21,9 @@
         <label>نوع درخواست تغییر<br><select name="change_type"><option value="">همه</option>@foreach(['cancel'=>'لغو','reschedule'=>'تغییر زمان'] as $value=>$label)<option value="{{ $value }}" @selected(request('change_type') === $value)>{{ $label }}</option>@endforeach</select></label>
         <label>وضعیت درخواست تغییر<br><select name="change_status"><option value="">همه</option>@foreach(['open'=>'درخواست‌های باز','pending'=>'در انتظار بررسی','under_review'=>'در حال بررسی','rejected'=>'ردشده'] as $value=>$label)<option value="{{ $value }}" @selected(request('change_status') === $value)>{{ $label }}</option>@endforeach</select></label>
         <label>علت درخواست تغییر<br><select name="change_reason"><option value="">همه</option>@foreach(['client_request'=>'درخواست مراجع','schedule_change'=>'تغییر برنامه','illness'=>'بیماری','technical'=>'مشکل فنی','other'=>'سایر'] as $value=>$label)<option value="{{ $value }}" @selected(request('change_reason') === $value)>{{ $label }}</option>@endforeach</select></label>
+        @if(auth()->user()->role === 'psychologist')
+        <label>مقایسه با برنامهٔ کاری فعلی<br><select name="out_of_hours"><option value="">همه</option><option value="1" @selected(request('out_of_hours') === '1')>خارج از برنامهٔ فعلی</option></select><span class="muted">تغییر برنامه پس از رزرو می‌تواند نتیجه را تغییر دهد.</span></label>
+        @endif
         @if(auth()->user()->role === 'psychologist' && config('app.clinical_case_access_enabled'))
         <label>یادداشت نوبت‌های گذشته<br><select name="needs_note"><option value="">همه</option><option value="1" @selected(request('needs_note') === '1')>فاقد یادداشت نهایی</option></select></label>
         @endif

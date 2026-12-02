@@ -14,6 +14,25 @@ class AppointmentFilterTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_out_of_hours_filter_uses_current_active_schedule_and_respects_scope(): void
+    {
+        $doctor = User::create(['name' => 'Doctor', 'email' => 'hours-doctor@example.test', 'password' => 'password123', 'role' => 'psychologist', 'is_active' => true]);
+        $other = User::create(['name' => 'Other', 'email' => 'hours-other@example.test', 'password' => 'password123', 'role' => 'psychologist', 'is_active' => true]);
+        $client = User::create(['name' => 'Client', 'email' => 'hours-client@example.test', 'password' => 'password123', 'role' => 'client', 'is_active' => true]);
+        $day = now()->next(\Illuminate\Support\Carbon::MONDAY)->startOfDay();
+        $doctor->availabilities()->create(['weekday' => 1, 'starts_at' => '09:00', 'ends_at' => '12:00', 'is_active' => true]);
+        $make = fn ($owner, $start, $end) => Appointment::create(['psychologist_id' => $owner->id, 'client_id' => $client->id, 'starts_at' => $start, 'ends_at' => $end, 'status' => 'confirmed', 'price' => 1000, 'currency' => 'IRT']);
+        $inside = $make($doctor, $day->copy()->addHours(9), $day->copy()->addHours(10));
+        $outside = $make($doctor, $day->copy()->addHours(11)->addMinutes(30), $day->copy()->addHours(12)->addMinutes(30));
+        $make($other, $day->copy()->addHours(13), $day->copy()->addHours(14));
+        $this->actingAs($doctor)->get(route('appointments.index', ['out_of_hours' => '1']))
+            ->assertOk()->assertViewHas('appointments', fn ($appointments) => $appointments->pluck('id')->all() === [$outside->id]);
+        $this->actingAs($client)->get(route('appointments.index', ['out_of_hours' => '1']))->assertForbidden();
+        $doctor->availabilities()->update(['is_active' => false]);
+        $this->actingAs($doctor)->get(route('appointments.index', ['out_of_hours' => '1']))
+            ->assertOk()->assertViewHas('appointments', fn ($appointments) => $appointments->pluck('id')->all() === [$outside->id, $inside->id]);
+    }
+
     public function test_needs_note_filter_is_scoped_to_open_cases_and_latest_note(): void
     {
         $psychologist = User::create(['name' => 'Doctor', 'email' => 'note-doctor@example.test', 'password' => 'password123', 'role' => 'psychologist', 'is_active' => true]);
