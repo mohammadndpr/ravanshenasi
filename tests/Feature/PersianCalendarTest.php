@@ -33,7 +33,8 @@ class PersianCalendarTest extends TestCase
             Appointment::create(['psychologist_id' => $psychologist->id, 'client_id' => $person->id, 'starts_at' => $time, 'ends_at' => date('Y-m-d H:i:s', strtotime($time.' +50 minutes')), 'status' => 'confirmed', 'price' => 1000, 'currency' => 'IRT']);
         }
         $this->actingAs($one)->get(route('psychologist.calendar', ['date' => '1404/01/01', 'view' => 'month']))
-            ->assertOk()->assertSee('Visible')->assertDontSee('Hidden')->assertSee('1404/02/01');
+            ->assertOk()->assertSee('Visible')->assertDontSee('Hidden')->assertSee('1404/02/01')
+            ->assertSee('انتخاب 1404/01/01')->assertSee('aria-current="date"', false);
         $this->actingAs($one)->get(route('appointments.index', ['from' => '1404/01/01', 'until' => '1404/01/01']))
             ->assertOk()->assertSee('Visible Person')->assertDontSee('Hidden Person')->assertSee('1404/01/01');
         $appointment = Appointment::where('psychologist_id', $one->id)->orderBy('starts_at')->firstOrFail();

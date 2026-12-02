@@ -41,11 +41,21 @@ class PsychologistCalendarController extends Controller
             'month' => PersianDate::monthStart($start->copy()->subDay()),
             default => $start->copy()->subDay(),
         };
+        $pickerMonth = PersianDate::monthStart($selected);
+        $pickerNext = PersianDate::nextMonthStart($pickerMonth);
+        $pickerPrevious = PersianDate::monthStart($pickerMonth->copy()->subDay());
+        $gridStart = $pickerMonth->copy()->subDays(($pickerMonth->dayOfWeek + 1) % 7);
+        $gridEnd = $pickerNext->copy()->addDays((7 - (($pickerNext->dayOfWeek + 1) % 7)) % 7);
+        $pickerWeeks = [];
+        for ($date = $gridStart->copy(); $date->lessThan($gridEnd); $date->addDay()) {
+            $week = intdiv($gridStart->diffInDays($date), 7);
+            $pickerWeeks[$week][] = $date->copy();
+        }
         $appointments = Appointment::query()->where('psychologist_id', $request->user()->id)
             ->where('starts_at', '<', $end)->where('ends_at', '>', $start)
             ->when($filters['status'] ?? null, fn ($query, $status) => $query->where('status', $status))
             ->with('client:id,name')->orderBy('starts_at')->orderBy('id')->paginate(50)->withQueryString();
-        return response()->view('psychologists.calendar', compact('appointments', 'selected', 'view', 'start', 'end', 'previous', 'filters'))
+        return response()->view('psychologists.calendar', compact('appointments', 'selected', 'view', 'start', 'end', 'previous', 'filters', 'pickerMonth', 'pickerNext', 'pickerPrevious', 'pickerWeeks'))
             ->header('Cache-Control', 'no-store, private');
     }
 }
