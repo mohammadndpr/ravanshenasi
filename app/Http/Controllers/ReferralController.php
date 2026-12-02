@@ -7,6 +7,7 @@ use App\Models\Referral;
 use App\Models\User;
 use App\Services\AuditLog;
 use App\Services\CancelPendingReferrals;
+use App\Services\CancelPendingAssessments;
 use App\Services\InAppNotifications;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -86,6 +87,7 @@ class ReferralController extends Controller
                     ->where('psychologist_id', $referral->target_id)->lockForUpdate()->first();
                 if ($targetCase && $targetCase->referral_managed && $targetCase->status === 'open') {
                     CancelPendingReferrals::forCase($targetCase);
+                    CancelPendingAssessments::forCase($targetCase, $request->user());
                     $targetCase->status = 'consent_withdrawn';
                     $targetCase->save();
                     AuditLog::record($request->user(), 'clinical_case.referral_consent_withdrawn', 'clinical_case', $targetCase->id);

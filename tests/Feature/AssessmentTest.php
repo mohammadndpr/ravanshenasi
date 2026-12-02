@@ -18,6 +18,29 @@ class AssessmentTest extends TestCase
         return User::create(['name' => $email, 'email' => $email, 'password' => 'password123', 'role' => $role, 'is_active' => true]);
     }
 
+    public function test_case_withdrawal_cancels_pending_forms_but_retains_submitted_responses(): void
+    {
+        $admin = $this->user('admin', 'assessment-admin@example.test');
+        $counselor = $this->user('psychologist', 'assessment-counselor@example.test');
+        $client = $this->user('client', 'assessment-client@example.test');
+        $case = ClinicalCase::create(['client_id' => $client->id, 'psychologist_id' => $counselor->id, 'status' => 'open']);
+        $this->actingAs($admin)->post(route('admin.assessments.templates.store'), ['title' => 'Form', 'purpose' => 'Care', 'questions' => 'Q1'])->assertRedirect();
+        $template = AssessmentTemplate::firstOrFail();
+        $this->post(route('admin.assessments.assign'), ['clinical_case_id' => $case->id, 'assessment_template_id' => $template->id])->assertRedirect();
+        $submitted = AssessmentAssignment::firstOrFail();
+        $this->actingAs($client)->post(route('client.assessments.respond', $submitted), ['decision' => 'submit', 'consent' => '1', 'responses' => ['private answer']])->assertRedirect();
+        $this->actingAs($admin)->post(route('admin.assessments.assign'), ['clinical_case_id' => $case->id, 'assessment_template_id' => $template->id])->assertRedirect();
+        $pending = AssessmentAssignment::orderByDesc('id')->firstOrFail();
+        $this->actingAs($client)->post(route('client.clinical-consents.respond', $case), ['decision' => 'withdraw'])->assertRedirect();
+        $this->assertSame('case_closed', $pending->fresh()->status);
+        $this->assertSame('submitted', $submitted->fresh()->status);
+        $this->assertSame(['private answer'], $submitted->fresh()->responses);
+        $this->post(route('client.assessments.respond', $pending), ['decision' => 'submit', 'consent' => '1', 'responses' => ['answer']])->assertStatus(409);
+        $this->actingAs($counselor)->get(route('psychologist.assessments.show', $submitted))->assertForbidden();
+        $this->actingAs($client)->post(route('client.assessments.respond', $submitted), ['decision' => 'withdraw'])->assertRedirect();
+        $this->assertSame('withdrawn', $submitted->fresh()->status);
+    }
+
     public function test_assessment_requires_consent_and_access_is_scoped_and_revocable(): void
     {
         $admin = $this->user('admin', 'admin@example.test');

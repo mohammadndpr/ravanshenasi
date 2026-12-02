@@ -6,6 +6,7 @@ use App\Models\ClinicalCase;
 use App\Models\User;
 use App\Services\AuditLog;
 use App\Services\CancelPendingReferrals;
+use App\Services\CancelPendingAssessments;
 use App\Services\InAppNotifications;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -38,6 +39,7 @@ class ClientClinicalConsentController extends Controller
                 abort_unless($case->status === 'open', 409);
                 $case->status = 'consent_withdrawn';
                 CancelPendingReferrals::forCase($case);
+                CancelPendingAssessments::forCase($case, $request->user());
             } else {
                 abort_unless($case->status === 'awaiting_consent', 409);
                 $case->status = $data['decision'] === 'accept' ? 'open' : 'consent_declined';

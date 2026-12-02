@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Services\InAppNotifications;
 use App\Services\AuditLog;
 use App\Services\CancelPendingReferrals;
+use App\Services\CancelPendingAssessments;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -34,6 +35,7 @@ class AdminClinicalAssignmentController extends Controller
             $case = ClinicalCase::query()->lockForUpdate()->findOrFail($case->id);
             abort_unless(in_array($case->status, ['open', 'awaiting_consent'], true), 409);
             CancelPendingReferrals::forCase($case);
+            CancelPendingAssessments::forCase($case, $request->user());
             $case->status = 'closed';
             $case->save();
             AuditLog::record($request->user(), 'clinical_case.closed_'.$data['reason'], 'clinical_case', $case->id);
