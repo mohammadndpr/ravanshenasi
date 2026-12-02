@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\ClinicalCase;
 use App\Models\User;
 use App\Services\AuditLog;
+use App\Support\ClinicalConsentText;
 use App\Services\CancelPendingReferrals;
 use App\Services\CancelPendingAssessments;
 use App\Services\InAppNotifications;
@@ -40,6 +41,7 @@ class ClientClinicalConsentController extends Controller
         $data = $request->validate([
             'decision' => ['required', Rule::in(['accept', 'decline', 'withdraw'])],
             'consent' => ['required_if:decision,accept', 'accepted_if:decision,accept'],
+            'version' => ['nullable', 'required_unless:decision,withdraw', Rule::in([ClinicalConsentText::VERSION])],
         ]);
         DB::transaction(function () use ($request, $case, $data): void {
             User::query()->whereKey($request->user()->id)->lockForUpdate()->firstOrFail();
@@ -54,10 +56,13 @@ class ClientClinicalConsentController extends Controller
                 abort_unless($case->status === 'awaiting_consent', 409);
                 $case->status = $data['decision'] === 'accept' ? 'open' : 'consent_declined';
             }
+            $version = $data['decision'] === 'withdraw'
+                ? (DB::table('clinical_consent_events')->where('clinical_case_id', $case->id)->where('decision', 'accept')->orderByDesc('id')->value('version') ?? 'unknown')
+                : $data['version'];
             $case->save();
             DB::table('clinical_consent_events')->insert([
                 'clinical_case_id' => $case->id, 'client_id' => $request->user()->id,
-                'version' => '1', 'decision' => $data['decision'], 'created_at' => now(),
+                'version' => $version, 'decision' => $data['decision'], 'created_at' => now(),
             ]);
             AuditLog::record($request->user(), 'clinical_case.consent_'.$data['decision'], 'clinical_case', $case->id);
             InAppNotifications::send($case->psychologist_id, 'clinical_consent_updated');

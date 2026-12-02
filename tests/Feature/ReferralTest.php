@@ -63,7 +63,7 @@ class ReferralTest extends TestCase
         $this->actingAs($target)->post(route('psychologist.referrals.respond', $referral), ['decision' => 'accept'])->assertRedirect();
         $targetCase = ClinicalCase::where('client_id', $client->id)->where('psychologist_id', $target->id)->firstOrFail();
         $this->get(route('psychologist.cases.show', $targetCase))->assertForbidden();
-        $this->actingAs($client)->post(route('client.clinical-consents.respond', $targetCase), ['decision' => 'accept', 'consent' => '1'])->assertRedirect();
+        $this->actingAs($client)->post(route('client.clinical-consents.respond', $targetCase), ['decision' => 'accept', 'consent' => '1', 'version' => '2'])->assertRedirect();
         $this->actingAs($target)->get(route('psychologist.cases.show', $targetCase))->assertOk();
         $this->actingAs($other)->post(route('client.referrals.consent', $referral), ['decision' => 'withdraw'])->assertNotFound();
         $this->actingAs($client)->get(route('client.referrals.index'))->assertSee('ارجاع پذیرفته شده است');
