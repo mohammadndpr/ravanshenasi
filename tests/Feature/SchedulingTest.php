@@ -122,6 +122,17 @@ class SchedulingTest extends TestCase
         }
     }
 
+    public function test_hold_can_end_exactly_at_working_hours_boundary(): void
+    {
+        $doctor = $this->user('psychologist', 'boundary-doctor@example.test');
+        $client = $this->user('client', 'boundary-client@example.test');
+        $start = now()->addDays(3)->startOfDay()->addHours(10);
+        $doctor->psychologistProfile()->create(['verification_status' => 'approved', 'session_price' => 1000, 'session_duration_minutes' => 60]);
+        $doctor->availabilities()->create(['weekday' => $start->dayOfWeek, 'starts_at' => '09:00', 'ends_at' => '11:00', 'is_active' => true]);
+        $hold = app(AppointmentBookingService::class)->hold($client, $doctor->id, $start, (string) \Illuminate\Support\Str::uuid());
+        $this->assertSame('pending_payment', $hold->status);
+    }
+
     public function test_schedule_removal_rejects_an_active_appointment_and_preserves_it(): void
     {
         $doctor = $this->user('psychologist', 'delete-doctor@example.test');

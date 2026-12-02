@@ -44,8 +44,8 @@ class AppointmentBookingService
                 ->where('is_active', true)
                 ->where(fn ($q) => $q->whereNull('valid_from')->orWhereDate('valid_from', '<=', $startsAt->toDateString()))
                 ->where(fn ($q) => $q->whereNull('valid_until')->orWhereDate('valid_until', '>=', $startsAt->toDateString()))
-                ->where('starts_at', '<=', $startsAt->format('H:i:s'))
-                ->where('ends_at', '>=', $endsAt->format('H:i:s'))
+                ->whereRaw('time(starts_at) <= time(?)', [$startsAt->format('H:i:s')])
+                ->whereRaw('time(ends_at) >= time(?)', [$endsAt->format('H:i:s')])
                 ->exists();
 
             if (! $available) {
@@ -123,7 +123,7 @@ class AppointmentBookingService
                 ->where('is_active', true)
                 ->where(fn ($q) => $q->whereNull('valid_from')->orWhereDate('valid_from', '<=', $startsAt->toDateString()))
                 ->where(fn ($q) => $q->whereNull('valid_until')->orWhereDate('valid_until', '>=', $startsAt->toDateString()))
-                ->where('starts_at', '<=', $startsAt->format('H:i:s'))->where('ends_at', '>=', $endsAt->format('H:i:s'))->exists()) {
+                ->whereRaw('time(starts_at) <= time(?)', [$startsAt->format('H:i:s')])->whereRaw('time(ends_at) >= time(?)', [$endsAt->format('H:i:s')])->exists()) {
                 throw ValidationException::withMessages(['starts_at' => 'این زمان در برنامهٔ کاری روان‌شناس نیست.']);
             }
             if (AvailabilityException::query()->where('psychologist_id', $psychologistId)->where('starts_at', '<', $endsAt)->where('ends_at', '>', $startsAt)->exists()) {
