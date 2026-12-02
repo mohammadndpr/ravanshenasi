@@ -64,6 +64,7 @@ class AssessmentController extends Controller
     public function counselorIndex(Request $request): Response
     {
         abort_unless($request->user()->is_active && $request->user()->isPsychologist(), 403);
+        abort_unless((bool) config('app.clinical_case_access_enabled'), 423);
         $assessments = AssessmentAssignment::query()->where('status', 'submitted')
             ->whereHas('clinicalCase', fn ($query) => $query->where('psychologist_id', $request->user()->id)->where('status', 'open'))
             ->with(['template', 'clinicalCase.client:id,name'])->orderByDesc('id')->paginate(20);

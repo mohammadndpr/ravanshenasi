@@ -49,6 +49,19 @@ class ClinicalRecordTest extends TestCase
         $this->assertDatabaseHas('audit_logs', ['actor_id' => $psychologist->id, 'action' => 'session_note.viewed', 'resource_id' => $first->id]);
     }
 
+    public function test_case_and_assessment_lists_are_closed_when_clinical_access_is_disabled(): void
+    {
+        $psychologist = $this->user('psychologist', 'psychologist@example.test');
+        $client = $this->user('client', 'client@example.test');
+        ClinicalCase::create(['client_id' => $client->id, 'psychologist_id' => $psychologist->id, 'status' => 'open']);
+
+        $this->actingAs($psychologist)->get(route('psychologist.clients.index'))->assertOk()
+            ->assertHeader('Cache-Control', 'no-store, private');
+        config(['app.clinical_case_access_enabled' => false]);
+        $this->get(route('psychologist.clients.index'))->assertStatus(423);
+        $this->get(route('psychologist.assessments.index'))->assertStatus(423);
+    }
+
     public function test_other_counselors_appointment_cannot_be_used_in_case(): void
     {
         $psychologist = $this->user('psychologist', 'one@example.test');
