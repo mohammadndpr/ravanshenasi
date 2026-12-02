@@ -95,6 +95,33 @@ class SchedulingTest extends TestCase
         $this->assertSame('pending_payment', $hold->status);
     }
 
+    public function test_schedule_validity_limits_holds_and_allows_disjoint_rules(): void
+    {
+        $doctor = $this->user('psychologist', 'validity-doctor@example.test');
+        $client = $this->user('client', 'validity-client@example.test');
+        $doctor->psychologistProfile()->create(['verification_status' => 'approved', 'session_price' => 1000, 'session_duration_minutes' => 50]);
+        $day = now()->addDays(3)->startOfDay()->addHours(10);
+        $from = \App\Support\PersianDate::format($day);
+        $until = \App\Support\PersianDate::format($day->copy()->addDays(6));
+        $payload = ['weekday' => $day->dayOfWeek, 'starts_at' => '09:00', 'ends_at' => '12:00', 'valid_from' => $from, 'valid_until' => $until];
+        $this->actingAs($doctor)->post(route('psychologist.availability.store'), $payload)->assertRedirect()->assertSessionHasNoErrors();
+        $next = $payload;
+        $next['valid_from'] = \App\Support\PersianDate::format($day->copy()->addDays(7));
+        $next['valid_until'] = \App\Support\PersianDate::format($day->copy()->addDays(13));
+        $this->post(route('psychologist.availability.store'), $next)->assertRedirect()->assertSessionHasNoErrors();
+        $this->post(route('psychologist.availability.store'), $payload)->assertSessionHasErrors('starts_at');
+        $this->assertDatabaseCount('psychologist_availabilities', 2);
+        $hold = app(AppointmentBookingService::class)->hold($client, $doctor->id, $day, (string) \Illuminate\Support\Str::uuid());
+        $this->assertSame('pending_payment', $hold->status);
+        $hold->update(['status' => 'expired']);
+        try {
+            app(AppointmentBookingService::class)->hold($client, $doctor->id, $day->copy()->addWeeks(2), (string) \Illuminate\Support\Str::uuid());
+            $this->fail('A date outside both validity ranges must be rejected.');
+        } catch (ValidationException $exception) {
+            $this->assertSame('این زمان در برنامهٔ کاری روان‌شناس نیست.', $exception->errors()['starts_at'][0]);
+        }
+    }
+
     public function test_overlapping_weekly_hours_are_rejected(): void
     {
         $psychologist = $this->user('psychologist', 'one@example.test');

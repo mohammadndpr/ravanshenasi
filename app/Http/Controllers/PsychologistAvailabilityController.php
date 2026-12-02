@@ -6,6 +6,8 @@ use App\Models\PsychologistAvailability;
 use App\Models\AvailabilityException;
 use App\Models\User;
 use App\Services\AuditLog;
+use App\Support\PersianDate;
+use InvalidArgumentException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Http\RedirectResponse;
@@ -33,13 +35,29 @@ class PsychologistAvailabilityController extends Controller
             'weekday' => ['required', 'integer', 'between:0,6'],
             'starts_at' => ['required', 'date_format:H:i'],
             'ends_at' => ['required', 'date_format:H:i', 'after:starts_at'],
+            'valid_from' => ['nullable', 'string', 'max:20'],
+            'valid_until' => ['nullable', 'string', 'max:20'],
         ]);
+
+        foreach (['valid_from', 'valid_until'] as $field) {
+            try {
+                $data[$field] = filled($data[$field] ?? null) ? PersianDate::parse($data[$field])->toDateString() : null;
+            } catch (InvalidArgumentException $exception) {
+                throw ValidationException::withMessages([$field => $exception->getMessage()]);
+            }
+        }
+        if ($data['valid_from'] && $data['valid_until'] && $data['valid_from'] > $data['valid_until']) {
+            throw ValidationException::withMessages(['valid_until' => 'پایان اعتبار نباید پیش از شروع آن باشد.']);
+        }
 
         DB::transaction(function () use ($request, $data): void {
             User::query()->lockForUpdate()->findOrFail($request->user()->id);
             $conflict = $request->user()->availabilities()->where('weekday', $data['weekday'])
                 ->where('is_active', true)->where('starts_at', '<', $data['ends_at'])
-                ->where('ends_at', '>', $data['starts_at'])->exists();
+                ->where('ends_at', '>', $data['starts_at'])
+                ->when($data['valid_until'], fn ($q, $until) => $q->where(fn ($dates) => $dates->whereNull('valid_from')->orWhere('valid_from', '<=', $until)))
+                ->when($data['valid_from'], fn ($q, $from) => $q->where(fn ($dates) => $dates->whereNull('valid_until')->orWhere('valid_until', '>=', $from)))
+                ->exists();
             if ($conflict) {
                 throw ValidationException::withMessages(['starts_at' => 'این بازه با برنامهٔ کاری موجود تداخل دارد.']);
             }

@@ -106,6 +106,8 @@ class AppointmentController extends Controller
                     ->orWhereNotExists(fn ($availability) => $availability->selectRaw('1')->from('psychologist_availabilities')
                         ->whereColumn('psychologist_availabilities.psychologist_id', 'appointments.psychologist_id')
                         ->where('psychologist_availabilities.is_active', true)
+                        ->where(fn ($dates) => $dates->whereNull('psychologist_availabilities.valid_from')->orWhereRaw('psychologist_availabilities.valid_from <= date(appointments.starts_at)'))
+                        ->where(fn ($dates) => $dates->whereNull('psychologist_availabilities.valid_until')->orWhereRaw('psychologist_availabilities.valid_until >= date(appointments.starts_at)'))
                         ->whereRaw('psychologist_availabilities.weekday = '.$weekdaySql)
                         ->whereRaw('psychologist_availabilities.starts_at <= time(appointments.starts_at)')
                         ->whereRaw('psychologist_availabilities.ends_at >= time(appointments.ends_at)'))))

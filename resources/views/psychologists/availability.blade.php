@@ -20,6 +20,8 @@
             <div class="field"><label for="weekday">روز هفته</label><select id="weekday" name="weekday">@foreach([0=>'یکشنبه',1=>'دوشنبه',2=>'سه‌شنبه',3=>'چهارشنبه',4=>'پنجشنبه',5=>'جمعه',6=>'شنبه'] as $value=>$day)<option value="{{ $value }}">{{ $day }}</option>@endforeach</select></div>
             <div class="field"><label for="starts_at">از ساعت</label><input id="starts_at" name="starts_at" type="time" required></div>
             <div class="field"><label for="ends_at">تا ساعت</label><input id="ends_at" name="ends_at" type="time" required></div>
+            <div class="field"><label for="valid-from">شروع اعتبار شمسی (اختیاری)</label><input id="valid-from" name="valid_from" inputmode="numeric" placeholder="۱۴۰۵/۰۹/۱۱" value="{{ old('valid_from') }}"></div>
+            <div class="field"><label for="valid-until">پایان اعتبار شمسی (اختیاری، شامل همان روز)</label><input id="valid-until" name="valid_until" inputmode="numeric" placeholder="۱۴۰۵/۱۲/۲۹" value="{{ old('valid_until') }}"></div>
             <button class="btn" type="submit">افزودن زمان</button>
         </form>
     </section>
@@ -29,6 +31,7 @@
             <div class="row">
                 <span class="day">{{ [0=>'یکشنبه',1=>'دوشنبه',2=>'سه‌شنبه',3=>'چهارشنبه',4=>'پنجشنبه',5=>'جمعه',6=>'شنبه'][$availability->weekday] }}</span>
                 <span class="time">{{ substr($availability->starts_at, 0, 5) }} تا {{ substr($availability->ends_at, 0, 5) }}</span>
+                <span class="time">اعتبار: {{ $availability->valid_from ? \App\Support\PersianDate::format($availability->valid_from) : 'بدون شروع محدود' }} تا {{ $availability->valid_until ? \App\Support\PersianDate::format($availability->valid_until) : 'بدون پایان محدود' }}</span>
                 <form method="post" action="{{ route('psychologist.availability.destroy', $availability) }}">@csrf @method('delete')<button class="delete" type="submit">حذف</button></form>
             </div>
         @empty
