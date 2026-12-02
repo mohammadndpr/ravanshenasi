@@ -30,6 +30,8 @@ class AppointmentController extends Controller
             'until' => ['nullable', 'string', 'max:20'],
             'booked_from' => ['nullable', 'string', 'max:20'],
             'booked_until' => ['nullable', 'string', 'max:20'],
+            'cancelled_from' => ['nullable', 'string', 'max:20'],
+            'cancelled_until' => ['nullable', 'string', 'max:20'],
             'person' => ['nullable', 'string', 'max:100'],
             'change_type' => ['nullable', 'in:cancel,reschedule'],
             'change_status' => ['nullable', 'in:open,pending,under_review,rejected'],
@@ -53,7 +55,7 @@ class AppointmentController extends Controller
             abort(501, 'این فیلتر برای پایگاه دادهٔ فعلی پشتیبانی نمی‌شود.');
         }
         $dates = [];
-        foreach (['from', 'until', 'booked_from', 'booked_until'] as $key) {
+        foreach (['from', 'until', 'booked_from', 'booked_until', 'cancelled_from', 'cancelled_until'] as $key) {
             if (! filled($filters[$key] ?? null)) {
                 $dates[$key] = null;
                 continue;
@@ -64,7 +66,7 @@ class AppointmentController extends Controller
                 throw ValidationException::withMessages([$key => $exception->getMessage()]);
             }
         }
-        foreach ([['from', 'until'], ['booked_from', 'booked_until']] as [$startKey, $endKey]) {
+        foreach ([['from', 'until'], ['booked_from', 'booked_until'], ['cancelled_from', 'cancelled_until']] as [$startKey, $endKey]) {
             if ($dates[$startKey] && $dates[$endKey] && $dates[$endKey]->lessThan($dates[$startKey])) {
                 throw ValidationException::withMessages([$endKey => 'تاریخ پایان نباید پیش از تاریخ آغاز باشد.']);
             }
@@ -81,6 +83,12 @@ class AppointmentController extends Controller
             ->when($dates['until'], fn ($query, $date) => $query->where('starts_at', '<', $date->copy()->addDay()))
             ->when($dates['booked_from'], fn ($query, $date) => $query->where('created_at', '>=', $date))
             ->when($dates['booked_until'], fn ($query, $date) => $query->where('created_at', '<', $date->copy()->addDay()))
+            ->when($dates['cancelled_from'] || $dates['cancelled_until'], fn ($query) => $query
+                ->whereExists(fn ($events) => $events->selectRaw('1')->from('appointment_events')
+                    ->whereColumn('appointment_events.appointment_id', 'appointments.id')
+                    ->where('appointment_events.after_status', 'cancelled')
+                    ->when($dates['cancelled_from'], fn ($q, $date) => $q->where('appointment_events.created_at', '>=', $date))
+                    ->when($dates['cancelled_until'], fn ($q, $date) => $q->where('appointment_events.created_at', '<', $date->copy()->addDay()))))
             ->when(filled($filters['person'] ?? null), function ($query) use ($column, $filters): void {
                 $relation = $column === 'client_id' ? 'psychologist' : 'client';
                 $query->whereHas($relation, fn ($person) => $person->where('name', 'like', '%'.trim($filters['person']).'%'));

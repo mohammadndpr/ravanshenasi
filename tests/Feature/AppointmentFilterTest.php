@@ -14,6 +14,25 @@ class AppointmentFilterTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_cancellation_date_filter_uses_recorded_events_and_is_scoped(): void
+    {
+        $doctor = User::create(['name' => 'Doctor', 'email' => 'cancel-doctor@example.test', 'password' => 'password123', 'role' => 'psychologist', 'is_active' => true]);
+        $other = User::create(['name' => 'Other', 'email' => 'cancel-other@example.test', 'password' => 'password123', 'role' => 'psychologist', 'is_active' => true]);
+        $client = User::create(['name' => 'Client', 'email' => 'cancel-client@example.test', 'password' => 'password123', 'role' => 'client', 'is_active' => true]);
+        $start = now()->addDay();
+        $make = fn ($owner) => Appointment::create(['psychologist_id' => $owner->id, 'client_id' => $client->id, 'starts_at' => $start, 'ends_at' => $start->copy()->addHour(), 'status' => 'cancelled', 'price' => 1000, 'currency' => 'IRT']);
+        $match = $make($doctor);
+        $noEvent = $make($doctor);
+        $outside = $make($other);
+        foreach ([$match, $outside] as $appointment) {
+            \Illuminate\Support\Facades\DB::table('appointment_events')->insert(['appointment_id' => $appointment->id, 'actor_id' => $client->id, 'action' => 'hold_released', 'before_status' => 'pending_payment', 'after_status' => 'cancelled', 'created_at' => '2025-03-21 12:00:00']);
+        }
+        $this->actingAs($doctor)->get(route('appointments.index', ['cancelled_from' => '1404/01/01', 'cancelled_until' => '1404/01/01']))
+            ->assertOk()->assertViewHas('appointments', fn ($appointments) => $appointments->pluck('id')->all() === [$match->id]);
+        $this->get(route('appointments.index', ['cancelled_from' => '1404/01/02', 'cancelled_until' => '1404/01/01']))->assertSessionHasErrors('cancelled_until');
+        $this->assertDatabaseMissing('appointment_events', ['appointment_id' => $noEvent->id]);
+    }
+
     public function test_out_of_hours_filter_uses_current_active_schedule_and_respects_scope(): void
     {
         $doctor = User::create(['name' => 'Doctor', 'email' => 'hours-doctor@example.test', 'password' => 'password123', 'role' => 'psychologist', 'is_active' => true]);
