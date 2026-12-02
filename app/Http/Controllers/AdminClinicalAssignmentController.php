@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Appointment;
 use App\Models\ClinicalCase;
+use App\Models\User;
+use App\Services\InAppNotifications;
 use App\Services\AuditLog;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -26,15 +28,17 @@ class AdminClinicalAssignmentController extends Controller
         abort_unless((bool) config('app.clinical_case_access_enabled'), 423, 'انتساب پرونده تا تصویب سیاست رضایت مرکز غیرفعال است.');
 
         DB::transaction(function () use ($request, $appointment): void {
+            User::query()->whereKey($appointment->client_id)->lockForUpdate()->firstOrFail();
             $appointment = Appointment::query()->lockForUpdate()->findOrFail($appointment->id);
             abort_unless(in_array($appointment->status, ['confirmed', 'completed'], true), 422);
             $case = ClinicalCase::query()->firstOrCreate([
                 'client_id' => $appointment->client_id, 'psychologist_id' => $appointment->psychologist_id,
-            ], ['status' => 'open']);
+            ], ['status' => 'awaiting_consent']);
             if ($case->wasRecentlyCreated) {
-                AuditLog::record($request->user(), 'clinical_case.assigned', 'clinical_case', $case->id);
+                AuditLog::record($request->user(), 'clinical_case.consent_requested', 'clinical_case', $case->id);
+                InAppNotifications::send($case->client_id, 'clinical_consent_requested');
             }
         });
-        return back()->with('status', 'انتساب پرونده ثبت شد.');
+        return back()->with('status', 'درخواست انتساب ثبت شد؛ دسترسی تا رضایت مراجع باز نمی‌شود.');
     }
 }

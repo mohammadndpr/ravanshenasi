@@ -32,6 +32,8 @@ class ClinicalRecordTest extends TestCase
         $this->actingAs($other)->get(route('psychologist.cases.show', $case))->assertForbidden();
         $this->actingAs($client)->get(route('psychologist.cases.show', $case))->assertForbidden();
         $this->actingAs($admin)->get(route('psychologist.cases.show', $case))->assertForbidden();
+        $this->actingAs($psychologist)->get(route('psychologist.cases.show', $case))->assertForbidden();
+        $this->actingAs($client)->post(route('client.clinical-consents.respond', $case), ['decision' => 'accept', 'consent' => '1'])->assertRedirect();
         $this->actingAs($psychologist)->get(route('psychologist.cases.show', $case))->assertOk()->assertHeader('Cache-Control', 'no-store, private');
         $noteUrl = route('psychologist.cases.notes.store', $case);
         $this->post($noteUrl, ['appointment_id' => $appointment->id, 'focus' => 'secret first', 'action' => 'finalize'])->assertRedirect();
@@ -47,6 +49,10 @@ class ClinicalRecordTest extends TestCase
         $this->assertDatabaseHas('audit_logs', ['actor_id' => $psychologist->id, 'action' => 'session_note.finalized']);
         $this->actingAs($psychologist)->get(route('psychologist.cases.show', $case))->assertOk();
         $this->assertDatabaseHas('audit_logs', ['actor_id' => $psychologist->id, 'action' => 'session_note.viewed', 'resource_id' => $first->id]);
+        $this->actingAs($client)->post(route('client.clinical-consents.respond', $case), ['decision' => 'withdraw'])->assertRedirect();
+        $this->assertDatabaseCount('session_notes', 2);
+        $this->assertDatabaseHas('clinical_consent_events', ['clinical_case_id' => $case->id, 'decision' => 'withdraw']);
+        $this->actingAs($psychologist)->get(route('psychologist.cases.show', $case))->assertForbidden();
     }
 
     public function test_case_and_assessment_lists_are_closed_when_clinical_access_is_disabled(): void

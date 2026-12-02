@@ -19,6 +19,7 @@ class ClientOverview extends StatsOverviewWidget
             Stat::make('جلسات برگزارشده', (clone $appointments)->where('status', 'completed')->count()),
             Stat::make('همهٔ نوبت‌ها', $appointments->count()),
             Stat::make('فرم‌های در انتظار', \App\Models\AssessmentAssignment::where('status', 'pending')->whereHas('clinicalCase', fn ($query) => $query->where('client_id', Auth::id()))->count())->url(route('client.assessments.index')),
+            Stat::make('درخواست رضایت پرونده', \App\Models\ClinicalCase::where('client_id', Auth::id())->where('status', 'awaiting_consent')->count())->url(route('client.clinical-consents.index')),
             Stat::make('درخواست‌های ارجاع', \App\Models\Referral::where('client_id', Auth::id())->where('status', 'awaiting_consent')->count())->url(route('client.referrals.index')),
         ];
     }

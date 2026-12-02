@@ -1,7 +1,7 @@
 <!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>انتساب پرونده</title><style>body{font-family:Tahoma,sans-serif;background:#f7f8f4;color:#172e2b}main{max-width:900px;margin:2rem auto;padding:1rem}article{background:white;border:1px solid #ddd;border-radius:12px;padding:1rem;margin:1rem 0}button{padding:.5rem}</style></head><body><main>
 <a href="/admin">بازگشت به مدیریت</a><h1>انتساب پرونده</h1>
 @if(config('app.clinical_case_access_enabled'))
-<p>برای نوبت‌های معتبر، رابطهٔ پرونده را به مشاور همان نوبت اختصاص دهید. این صفحه محتوای بالینی را نمایش نمی‌دهد.</p>
+<p>برای نوبت‌های معتبر، درخواست انتساب به مشاور همان نوبت را ثبت کنید؛ دسترسی پس از رضایت مراجع باز می‌شود. این صفحه محتوای بالینی را نمایش نمی‌دهد.</p>
 @else
 <p role="status">انتساب و دسترسی به پرونده تا تصویب متن و چرخهٔ رضایت مرکز غیرفعال است.</p>
 @endif

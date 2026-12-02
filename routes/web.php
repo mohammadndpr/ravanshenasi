@@ -4,6 +4,7 @@ use App\Http\Controllers\AdminPsychologistReviewController;
 use App\Http\Controllers\AdminClinicalAssignmentController;
 use App\Http\Controllers\AdminAppointmentChangeRequestController;
 use App\Http\Controllers\ClinicalCaseController;
+use App\Http\Controllers\ClientClinicalConsentController;
 use App\Http\Controllers\ReferralController;
 use App\Http\Controllers\AdminAssessmentController;
 use App\Http\Controllers\AssessmentController;
@@ -61,6 +62,8 @@ Route::middleware(['auth', \App\Http\Middleware\EnsureMfaVerified::class])->grou
     Route::post('/psychologist/cases/{case}/referrals', [ReferralController::class, 'store'])->middleware(EnsureSensitiveReauthentication::class)->name('psychologist.referrals.store');
     Route::get('/psychologist/referrals', [ReferralController::class, 'incoming'])->name('psychologist.referrals.index');
     Route::post('/psychologist/referrals/{referral}', [ReferralController::class, 'respond'])->name('psychologist.referrals.respond');
+    Route::get('/client/clinical-consents', [ClientClinicalConsentController::class, 'index'])->name('client.clinical-consents.index');
+    Route::post('/client/clinical-consents/{case}', [ClientClinicalConsentController::class, 'respond'])->name('client.clinical-consents.respond');
     Route::get('/client/referrals', [ReferralController::class, 'clientIndex'])->name('client.referrals.index');
     Route::post('/client/referrals/{referral}', [ReferralController::class, 'consent'])->name('client.referrals.consent');
     Route::get('/psychologist/cases/{case}', [ClinicalCaseController::class, 'show'])->middleware(EnsureSensitiveReauthentication::class)->name('psychologist.cases.show');
