@@ -18,6 +18,7 @@ class AdminOverview extends StatsOverviewWidget
             Stat::make('در انتظار تأیید', PsychologistProfile::where('verification_status', 'pending')->count()),
             Stat::make('نوبت‌های ثبت‌شده', Appointment::count()),
             Stat::make('درخواست‌های نوبت', \App\Models\AppointmentChangeRequest::whereIn('status', ['pending', 'under_review'])->count())->url(route('admin.appointment-change-requests.index')),
+            Stat::make('معرفی‌های در انتظار بررسی', PsychologistProfile::whereNotNull('pending_biography')->count())->url(route('admin.biography-reviews.index')),
             Stat::make('فرم‌های ارزیابی', 'مدیریت')->url(route('admin.assessments.index')),
             Stat::make('انتساب پرونده', 'مدیریت')->url(route('admin.clinical-assignments.index')),
         ];

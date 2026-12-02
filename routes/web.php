@@ -21,6 +21,8 @@ use App\Http\Controllers\PsychologistAvailabilityController;
 use App\Http\Controllers\PsychologistDirectoryController;
 use App\Http\Controllers\PsychologistClientController;
 use App\Http\Controllers\PsychologistCalendarController;
+use App\Http\Controllers\PsychologistProfileController;
+use App\Http\Controllers\AdminBiographyReviewController;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'welcome')->name('home');
@@ -29,6 +31,11 @@ Route::get('/psychologist/apply', [PsychologistApplicationController::class, 'cr
 Route::post('/psychologist/apply', [PsychologistApplicationController::class, 'store'])->name('psychologist.apply.store');
 
 Route::middleware(['auth', \App\Http\Middleware\EnsureMfaVerified::class])->group(function (): void {
+    Route::get('/admin/biography-reviews', [AdminBiographyReviewController::class, 'index'])->name('admin.biography-reviews.index');
+    Route::patch('/admin/biography-reviews/{profile}', [AdminBiographyReviewController::class, 'review'])->name('admin.biography-reviews.review');
+    Route::get('/psychologist/profile-settings', [PsychologistProfileController::class, 'show'])->name('psychologist.profile-settings');
+    Route::patch('/psychologist/profile-settings/accepting', [PsychologistProfileController::class, 'accepting'])->name('psychologist.profile-settings.accepting');
+    Route::post('/psychologist/profile-settings/biography', [PsychologistProfileController::class, 'requestBiography'])->name('psychologist.profile-settings.biography');
     Route::get('/admin/assessments', [AdminAssessmentController::class, 'index'])->name('admin.assessments.index');
     Route::post('/admin/assessments/templates', [AdminAssessmentController::class, 'storeTemplate'])->name('admin.assessments.templates.store');
     Route::post('/admin/assessments/assignments', [AdminAssessmentController::class, 'assign'])->name('admin.assessments.assign');

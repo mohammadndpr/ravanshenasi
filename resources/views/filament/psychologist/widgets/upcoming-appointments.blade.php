@@ -17,7 +17,7 @@
                     <span>نوبت: {{ ['pending_payment'=>'در انتظار پرداخت','confirmed'=>'تأییدشده','completed'=>'تکمیل‌شده','cancelled'=>'لغوشده','expired'=>'منقضی‌شده'][$appointment->status] ?? 'نامشخص' }}؛ جلسه: {{ ['not_started'=>'شروع‌نشده','technical_issue'=>'اختلال فنی گزارش‌شده','incomplete'=>'ناتمام','completed'=>'تکمیل‌شده'][$appointment->session_status] ?? 'نامشخص' }}</span>
                 </div>
             @empty<p>برای امروز نوبتی ثبت نشده است.</p>@endforelse
-            <nav aria-label="دسترسی سریع" style="display:flex;gap:1rem;margin-top:1.5rem;flex-wrap:wrap"><a href="{{ route('psychologist.calendar') }}" style="color:#2563eb">تقویم من</a><a href="{{ route('psychologist.availability.index') }}" style="color:#2563eb">ساعات کاری و مرخصی</a><a href="{{ route('psychologist.clients.index') }}" style="color:#2563eb">مراجعان من</a><a href="{{ route('psychologist.referrals.index') }}" style="color:#2563eb">ارجاع‌های ورودی</a></nav>
+            <nav aria-label="دسترسی سریع" style="display:flex;gap:1rem;margin-top:1.5rem;flex-wrap:wrap"><a href="{{ route('psychologist.calendar') }}" style="color:#2563eb">تقویم من</a><a href="{{ route('psychologist.availability.index') }}" style="color:#2563eb">ساعات کاری و مرخصی</a><a href="{{ route('psychologist.clients.index') }}" style="color:#2563eb">مراجعان من</a><a href="{{ route('psychologist.referrals.index') }}" style="color:#2563eb">ارجاع‌های ورودی</a><a href="{{ route('psychologist.profile-settings') }}" style="color:#2563eb">پروفایل و پذیرش</a></nav>
             <p style="margin-top:1rem">گزارش سهم و تسویه پس از تعیین سیاست مالی مرکز در دسترس خواهد بود.</p>
         </div>
     </x-filament::section>

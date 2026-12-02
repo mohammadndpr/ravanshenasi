@@ -105,7 +105,10 @@ class AppointmentBookingService
                 ->where(fn ($query) => $query->whereNull('hold_expires_at')->orWhere('hold_expires_at', '>', $now))->exists()) {
                 throw ValidationException::withMessages(['starts_at' => 'یک رزرو موقت فعال دارید؛ ابتدا تا پایان آن صبر کنید.']);
             }
-            $profile = $psychologist->psychologistProfile()->where('verification_status', 'approved')->firstOrFail();
+            $profile = $psychologist->psychologistProfile()->where('verification_status', 'approved')->where('accepting_clients', true)->first();
+            if (! $profile) {
+                throw ValidationException::withMessages(['starts_at' => 'این مشاور در حال حاضر نوبت جدید نمی‌پذیرد.']);
+            }
             if ($profile->session_price < 1 || $profile->session_duration_minutes < 1) {
                 throw ValidationException::withMessages(['starts_at' => 'تعرفه یا مدت جلسه هنوز تنظیم نشده است.']);
             }

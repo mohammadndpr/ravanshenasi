@@ -12,6 +12,7 @@ class PsychologistDirectoryController extends Controller
     {
         $psychologists = PsychologistProfile::query()
             ->approved()
+            ->whereHas('user', fn ($query) => $query->where('is_active', true)->where('role', 'psychologist'))
             ->with(['user', 'specialties'])
             ->when($request->filled('specialty'), function ($query) use ($request): void {
                 $slug = (string) $request->input('specialty');

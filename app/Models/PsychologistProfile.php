@@ -16,7 +16,17 @@ class PsychologistProfile extends Model
         'session_duration_minutes',
         'session_price',
         'currency',
+        'accepting_clients',
+        'pending_biography',
+        'biography_revision',
+        'biography_review_status',
+        'biography_requested_at',
     ];
+
+    protected function casts(): array
+    {
+        return ['accepting_clients' => 'boolean', 'biography_revision' => 'integer', 'biography_requested_at' => 'datetime'];
+    }
 
     public function user(): BelongsTo
     {
@@ -25,7 +35,7 @@ class PsychologistProfile extends Model
 
     public function specialties(): BelongsToMany
     {
-        return $this->belongsToMany(Specialty::class);
+        return $this->belongsToMany(Specialty::class, 'psychologist_specialty', 'psychologist_profile_id', 'specialty_id');
     }
 
     public function scopeApproved($query)

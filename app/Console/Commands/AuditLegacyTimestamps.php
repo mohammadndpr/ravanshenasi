@@ -16,7 +16,7 @@ class AuditLegacyTimestamps extends Command
     private const TABLES = [
         'users' => ['email_verified_at', 'created_at', 'updated_at'],
         'specialties' => ['created_at', 'updated_at'],
-        'psychologist_profiles' => ['created_at', 'updated_at'],
+        'psychologist_profiles' => ['biography_requested_at', 'created_at', 'updated_at'],
         'psychologist_availabilities' => ['created_at', 'updated_at'],
         'appointments' => ['starts_at', 'ends_at', 'hold_expires_at', 'created_at', 'updated_at'],
         'availability_exceptions' => ['starts_at', 'ends_at', 'created_at', 'updated_at'],

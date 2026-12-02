@@ -42,7 +42,9 @@ class AppointmentController extends Controller
     {
         abort_unless($request->user()->role === 'client', 403);
 
+        abort_unless($psychologist->is_active && $psychologist->isPsychologist(), 404);
         $profile = $psychologist->psychologistProfile()
+            ->where('accepting_clients', true)
             ->where('verification_status', 'approved')
             ->firstOrFail();
 

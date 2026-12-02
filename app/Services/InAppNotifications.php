@@ -8,6 +8,8 @@ use InvalidArgumentException;
 class InAppNotifications
 {
     public const MESSAGES = [
+        'profile_review_requested' => 'یک درخواست تغییر پروفایل در انتظار بررسی است.',
+        'profile_review_updated' => 'نتیجهٔ بررسی پروفایل شما ثبت شد.',
         'hold_expired' => 'مهلت یک رزرو موقت به پایان رسید.',
         'appointment_reminder' => 'زمان نوبت شما نزدیک است.',
         'appointment_change_updated' => 'وضعیت درخواست نوبت شما به‌روزرسانی شد.',

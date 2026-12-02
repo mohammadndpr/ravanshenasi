@@ -29,7 +29,7 @@
                     <h2 class="name">{{ $profile->user->name }}</h2>
                     <div class="specs">@foreach($profile->specialties as $specialty)<span class="spec">{{ $specialty->name }}</span>@endforeach</div>
                     <p class="bio">{{ \Illuminate\Support\Str::limit($profile->biography ?: 'روان‌شناس دارای پروفایل تأییدشده.', 130) }}</p>
-                    <div class="bottom"><span class="price"><b>{{ number_format($profile->session_price) }} تومان</b>هر جلسه · {{ $profile->session_duration_minutes }} دقیقه</span><a class="cta" href="{{ route('appointments.create', $profile->user) }}">رزرو جلسه</a></div>
+                    <div class="bottom"><span class="price"><b>{{ number_format($profile->session_price) }} تومان</b>هر جلسه · {{ $profile->session_duration_minutes }} دقیقه</span>@if($profile->accepting_clients)<a class="cta" href="{{ route('appointments.create', $profile->user) }}">رزرو جلسه</a>@else<span>پذیرش نوبت متوقف است</span>@endif</div>
                 </article>
             @endforeach
             <div class="pagination">{{ $psychologists->links() }}</div>
