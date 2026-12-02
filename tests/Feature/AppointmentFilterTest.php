@@ -26,6 +26,8 @@ class AppointmentFilterTest extends TestCase
         $split = $makeAppointment($psychologist);
         $match = $makeAppointment($psychologist);
         $outside = $makeAppointment($other);
+        $review = $makeAppointment($psychologist);
+        $closed = $makeAppointment($psychologist);
         $change = fn ($appointment, $owner, $type, $status, $reason) => AppointmentChangeRequest::create([
             'appointment_id' => $appointment->id, 'requested_by' => $owner->id,
             'type' => $type, 'status' => $status, 'reason' => $reason,
@@ -34,13 +36,17 @@ class AppointmentFilterTest extends TestCase
         $change($split, $psychologist, 'reschedule', 'pending', 'illness');
         $change($match, $psychologist, 'cancel', 'pending', 'technical');
         $change($outside, $other, 'cancel', 'pending', 'technical');
+        $change($review, $psychologist, 'cancel', 'under_review', 'technical');
+        $change($closed, $psychologist, 'cancel', 'rejected', 'technical');
 
         $response = $this->actingAs($psychologist)->get(route('appointments.index', [
             'change_type' => 'cancel', 'change_status' => 'pending', 'change_reason' => 'technical',
         ]))->assertOk();
 
         $this->assertSame([$match->id], $response->viewData('appointments')->pluck('id')->all());
+        $this->actingAs($psychologist)->get(route('appointments.index', ['change_status' => 'open', 'change_type' => 'cancel']))
+            ->assertOk()->assertViewHas('appointments', fn ($appointments) => $appointments->pluck('id')->all() === [$review->id, $match->id]);
         $this->actingAs($psychologist)->get(route('appointments.index'))
-            ->assertOk()->assertViewHas('appointments', fn ($appointments) => $appointments->pluck('id')->all() === [$match->id, $split->id]);
+            ->assertOk()->assertViewHas('appointments', fn ($appointments) => $appointments->pluck('id')->all() === [$closed->id, $review->id, $match->id, $split->id]);
     }
 }

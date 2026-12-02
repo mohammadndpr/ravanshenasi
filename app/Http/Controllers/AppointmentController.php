@@ -31,7 +31,7 @@ class AppointmentController extends Controller
             'booked_until' => ['nullable', 'string', 'max:20'],
             'person' => ['nullable', 'string', 'max:100'],
             'change_type' => ['nullable', 'in:cancel,reschedule'],
-            'change_status' => ['nullable', 'in:pending,under_review,rejected'],
+            'change_status' => ['nullable', 'in:open,pending,under_review,rejected'],
             'change_reason' => ['nullable', 'in:client_request,schedule_change,illness,technical,other'],
         ]);
         $dates = [];
@@ -71,7 +71,7 @@ class AppointmentController extends Controller
                 filled($filters['change_type'] ?? null) || filled($filters['change_status'] ?? null) || filled($filters['change_reason'] ?? null),
                 fn ($query) => $query->whereHas('changeRequests', fn ($changes) => $changes
                     ->when($filters['change_type'] ?? null, fn ($q, $type) => $q->where('type', $type))
-                    ->when($filters['change_status'] ?? null, fn ($q, $status) => $q->where('status', $status))
+                    ->when($filters['change_status'] ?? null, fn ($q, $status) => $status === 'open' ? $q->whereIn('status', ['pending', 'under_review']) : $q->where('status', $status))
                     ->when($filters['change_reason'] ?? null, fn ($q, $reason) => $q->where('reason', $reason)))
             )
             ->orderByDesc('starts_at')
