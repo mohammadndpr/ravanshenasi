@@ -9,4 +9,6 @@
 @forelse($appointments as $appointment)
 <article><p>مراجع: {{ $appointment->client->name }} — مشاور: {{ $appointment->psychologist->name }} — {{ $appointment->starts_at->format('Y/m/d H:i') }}</p>@if(config('app.clinical_case_access_enabled'))<form method="post" action="{{ route('admin.clinical-assignments.store', $appointment) }}">@csrf<button type="submit">ثبت انتساب</button></form>@endif</article>
 @empty<p>نوبتی برای انتساب وجود ندارد.</p>@endforelse
-{{ $appointments->links() }}</main></body></html>
+{{ $appointments->links() }}
+<h2>پرونده‌ها</h2><p>بستن پرونده دسترسی بعدی را قطع می‌کند و اطلاعات را حذف نمی‌کند. برای درخواست دوباره از نوبت معتبر بالا استفاده کنید.</p>
+@forelse($cases as $case)<article><p>مراجع: {{ $case->client->name }} — مشاور: {{ $case->psychologist->name }} — وضعیت: {{ ['open'=>'باز','awaiting_consent'=>'در انتظار رضایت','consent_declined'=>'رد رضایت','consent_withdrawn'=>'رضایت پس‌گرفته‌شده','closed'=>'بسته'][$case->status] ?? 'نامشخص' }}</p>@if(in_array($case->status, ['open','awaiting_consent'], true))<form method="post" action="{{ route('admin.clinical-assignments.close', $case) }}" onsubmit="return confirm('پرونده بسته شود؟')">@csrf<label>علت بستن <select name="reason" required><option value="completed">پایان همکاری</option><option value="client_request">درخواست مراجع</option><option value="administrative">اداری</option></select></label><button>بستن پرونده</button></form>@endif</article>@empty<p>پرونده‌ای وجود ندارد.</p>@endforelse {{ $cases->links() }}</main></body></html>

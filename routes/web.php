@@ -71,6 +71,7 @@ Route::middleware(['auth', \App\Http\Middleware\EnsureMfaVerified::class])->grou
     Route::get('/admin/appointment-change-requests', [AdminAppointmentChangeRequestController::class, 'index'])->name('admin.appointment-change-requests.index');
     Route::patch('/admin/appointment-change-requests/{changeRequest}', [AdminAppointmentChangeRequestController::class, 'update'])->name('admin.appointment-change-requests.update');
     Route::get('/admin/clinical-assignments', [AdminClinicalAssignmentController::class, 'index'])->name('admin.clinical-assignments.index');
+    Route::post('/admin/clinical-cases/{case}/close', [AdminClinicalAssignmentController::class, 'close'])->name('admin.clinical-assignments.close');
     Route::post('/admin/clinical-assignments/{appointment}', [AdminClinicalAssignmentController::class, 'store'])->name('admin.clinical-assignments.store');
     Route::get('/psychologist/calendar', [PsychologistCalendarController::class, 'index'])->name('psychologist.calendar');
     Route::get('/psychologist/reauthenticate', [SensitiveReauthenticationController::class, 'show'])->name('psychologist.reauthenticate');

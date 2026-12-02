@@ -61,6 +61,32 @@ class ClinicalRecordTest extends TestCase
         $this->assertDatabaseCount('clinical_consent_events', 3);
     }
 
+    public function test_admin_closure_requires_new_client_consent_to_reopen(): void
+    {
+        $psychologist = $this->user('psychologist', 'close-psych@example.test');
+        $client = $this->user('client', 'close-client@example.test');
+        $admin = $this->user('admin', 'close-admin@example.test');
+        $appointment = $this->appointmentForClosure($psychologist, $client);
+        $case = ClinicalCase::create(['client_id' => $client->id, 'psychologist_id' => $psychologist->id, 'status' => 'open']);
+        $close = route('admin.clinical-assignments.close', $case);
+        $this->actingAs($psychologist)->post($close, ['reason' => 'completed'])->assertForbidden();
+        $this->actingAs($admin)->post($close, ['reason' => 'invalid'])->assertSessionHasErrors('reason');
+        $this->post($close, ['reason' => 'client_request'])->assertRedirect();
+        $this->assertSame('closed', $case->fresh()->status);
+        $this->assertDatabaseHas('audit_logs', ['actor_id' => $admin->id, 'action' => 'clinical_case.closed_client_request']);
+        $this->actingAs($psychologist)->get(route('psychologist.cases.show', $case))->assertForbidden();
+        $this->actingAs($admin)->post(route('admin.clinical-assignments.store', $appointment))->assertRedirect();
+        $this->assertSame('awaiting_consent', $case->fresh()->status);
+        $this->actingAs($psychologist)->get(route('psychologist.cases.show', $case))->assertForbidden();
+        $this->actingAs($client)->post(route('client.clinical-consents.respond', $case), ['decision' => 'accept', 'consent' => '1'])->assertRedirect();
+        $this->actingAs($psychologist)->get(route('psychologist.cases.show', $case))->assertOk();
+    }
+
+    private function appointmentForClosure(User $psychologist, User $client): Appointment
+    {
+        return Appointment::create(['psychologist_id' => $psychologist->id, 'client_id' => $client->id, 'starts_at' => now()->addDay(), 'ends_at' => now()->addDay()->addHour(), 'status' => 'confirmed', 'price' => 1000, 'currency' => 'IRT']);
+    }
+
     public function test_case_and_assessment_lists_are_closed_when_clinical_access_is_disabled(): void
     {
         $psychologist = $this->user('psychologist', 'psychologist@example.test');
