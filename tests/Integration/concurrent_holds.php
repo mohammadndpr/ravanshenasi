@@ -42,7 +42,7 @@ if (($argv[1] ?? null) === 'worker') {
         app(AppointmentBookingService::class)->hold($client, $fixture['psychologist'], Carbon::parse($fixture['start']), (string) Str::uuid());
         echo "created\n";
     } catch (ValidationException $exception) {
-        if (! array_key_exists('starts_at', $exception->errors())) {
+        if (($exception->errors()['starts_at'][0] ?? null) !== 'این زمان قبلاً رزرو شده یا موقتاً نگه داشته شده است.') {
             fwrite(STDERR, "Worker failed for a reason other than the slot conflict.\n");
             exit(2);
         }

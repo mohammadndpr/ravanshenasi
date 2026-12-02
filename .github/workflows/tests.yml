@@ -27,3 +27,43 @@ jobs:
         run: composer install --no-interaction --prefer-dist --no-progress
       - name: Run feature tests
         run: php artisan test
+
+  mysql-concurrency:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: test_only_password
+          MYSQL_DATABASE: test_booking
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost -u root -ptest_only_password"
+          --health-interval=10s --health-timeout=5s --health-retries=10
+    env:
+      APP_ENV: testing
+      APP_KEY: base64:MDEyMzQ1Njc4OTAxMjM0NTY3ODkwMTIzNDU2Nzg5MDE=
+      DB_CONNECTION: mysql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_DATABASE: test_booking
+      DB_USERNAME: root
+      DB_PASSWORD: test_only_password
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: intl, mbstring, pdo_mysql
+          coverage: none
+      - name: Prepare test environment
+        run: cp .env.example .env
+      - name: Install PHP dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+      - name: Migrate isolated database
+        run: php artisan migrate --force
+      - name: Test concurrent holds
+        run: php tests/Integration/concurrent_holds.php
