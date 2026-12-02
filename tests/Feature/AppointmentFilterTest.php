@@ -35,6 +35,7 @@ class AppointmentFilterTest extends TestCase
 
         $this->actingAs($psychologist)->get(route('appointments.index', ['needs_note' => '1']))
             ->assertOk()->assertViewHas('appointments', fn ($appointments) => $appointments->pluck('id')->all() === [$amended->id, $none->id]);
+        $this->withSession(['sensitive_reauth' => null])->get(route('appointments.index', ['needs_note' => '1']))->assertRedirect(route('psychologist.reauthenticate'));
         $this->actingAs($client)->get(route('appointments.index', ['needs_note' => '1']))->assertForbidden();
         config(['app.clinical_case_access_enabled' => false]);
         $this->actingAs($psychologist)->get(route('appointments.index', ['needs_note' => '1']))->assertStatus(423);
