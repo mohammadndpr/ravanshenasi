@@ -1,5 +1,6 @@
 
     <div class="top"><h1>نوبت‌های من</h1><a href="{{ auth()->user()->role === 'psychologist' ? '/psychologist' : '/client' }}">بازگشت به پنل</a></div>
+    @if(auth()->user()->role === 'psychologist')<details class="filter-drawer"><summary>فیلترها</summary>@endif
     <form method="get" aria-label="فیلتر نوبت‌ها" class="filters">
         <label>وضعیت نوبت<br><select name="status"><option value="">همه</option>@foreach(['pending_payment'=>'در انتظار پرداخت','confirmed'=>'تأییدشده','completed'=>'برگزارشده','cancelled'=>'لغوشده','expired'=>'منقضی‌شده'] as $value => $label)<option value="{{ $value }}" @selected(request('status') === $value)>{{ $label }}</option>@endforeach</select></label>
         <label>وضعیت جلسه<br><select name="session_status"><option value="">همه</option>@foreach(['not_started'=>'شروع‌نشده','technical_issue'=>'اختلال فنی گزارش‌شده','incomplete'=>'ناتمام گزارش‌شده'] as $value => $label)<option value="{{ $value }}" @selected(request('session_status') === $value)>{{ $label }}</option>@endforeach</select></label>
@@ -21,6 +22,7 @@
         @endif
         <div class="filter-actions"><button class="btn" type="submit">اعمال فیلتر</button><a href="{{ route('appointments.index') }}">پاک کردن</a></div>
     </form>
+    @if(auth()->user()->role === 'psychologist')</details>@endif
     @if ($errors->any())<div role="alert" class="status">{{ $errors->first() }}</div>@endif
     @if(session('status'))<div class="status">{{ session('status') }}</div>@endif
     @forelse($appointments as $appointment)
