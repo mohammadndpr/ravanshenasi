@@ -17,6 +17,7 @@ class PsychologistPanelProvider extends PanelProvider
             ->id('psychologist')
             ->path('psychologist')
             ->renderHook('panels::head.end', fn (): string => '<link rel="stylesheet" href="'.asset('css/psychologist-panel.css').'">')
+            ->renderHook('panels::topbar.start', fn (): string => '<a class="counselor-refresh" href="'.e(url()->current()).'">↻ به‌روزرسانی مجدد</a>')
             ->spa()
             ->login(\App\Filament\Auth\SecureLogin::class)
             ->multiFactorAuthentication([\Filament\Auth\MultiFactor\App\AppAuthentication::make()->recoverable()->codeWindow(1)], isRequired: true)

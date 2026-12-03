@@ -10,3 +10,5 @@
 .fi-section, .fi-wi-stats-overview-stat, .fi-ta { border-radius: 8px; }
 .fi-btn { border-radius: 6px; }
 @media (max-width: 1023px) { .fi-sidebar { box-shadow: 0 0 20px rgb(34 45 70 / 15%); } }
+
+.counselor-refresh{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:8px 16px;border-radius:6px;background:#e87829;color:#fff;font-size:14px;font-weight:700;text-decoration:none}.counselor-refresh:hover{background:#cc6520}.counselor-refresh:focus-visible{outline:3px solid #e9a23b;outline-offset:3px}@media(max-width:640px){.counselor-refresh{font-size:12px;padding:8px}}
