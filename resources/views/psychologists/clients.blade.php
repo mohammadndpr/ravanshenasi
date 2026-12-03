@@ -10,14 +10,19 @@
     @empty
         <article>مراجعه‌کننده‌ای برای نمایش وجود ندارد.</article>
     @endforelse
+    <p id="client-search-empty" role="status" hidden>در این صفحه نتیجه‌ای پیدا نشد.</p>
     {{ $cases->links() }}
 </div>
 <script>
     document.getElementById('client-search').addEventListener('input', function () {
         const term = this.value.trim().toLocaleLowerCase('fa');
-        document.querySelectorAll('.client-result').forEach(item => {
+        const items = document.querySelectorAll('.client-result');
+        let visible = 0;
+        items.forEach(item => {
             item.hidden = !item.textContent.toLocaleLowerCase('fa').includes(term);
+            if (!item.hidden) visible++;
         });
+        document.getElementById('client-search-empty').hidden = !term || visible > 0 || items.length === 0;
     });
 </script>
 </x-psychologist-shell>
