@@ -1,15 +1,5 @@
-<!doctype html>
-<html lang="fa" dir="rtl">
-<head>
-    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>برنامهٔ کاری | روان‌راه</title>
-    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        *{box-sizing:border-box}body{margin:0;background:#f7f8f4;color:#172e2b;font-family:Vazirmatn,sans-serif}.wrap{width:min(840px,calc(100% - 32px));margin:35px auto}.back{color:#256c5a;text-decoration:none}.card{background:#fff;border:1px solid #e3e8e0;border-radius:17px;padding:23px;margin-top:17px}.card h1{font-size:23px;margin:0 0 7px}.muted{color:#4d625c;font-size:13px}.form{display:grid;grid-template-columns:1fr 1fr 1fr auto;align-items:end;gap:12px;margin-top:18px}.field label{display:block;font-size:12px;font-weight:600;margin-bottom:6px}.field select,.field input{width:100%;min-height:44px;padding:10px;border:1px solid #778b84;border-radius:9px;font:inherit;background:#fff;color:#172e2b}.btn{min-height:44px;border:0;border-radius:9px;padding:10px 15px;background:#256c5a;color:#fff;font:inherit;cursor:pointer}.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid #edf0ea}.row:last-child{border-bottom:0}.day{font-weight:600}.time{color:#4d625c;font-size:14px}.delete{min-height:44px;background:#fff;color:#7a2c25;border:1px solid #9a5a52;border-radius:8px;padding:7px 10px;font:inherit;cursor:pointer}.status,.error{padding:10px;border-radius:9px;font-size:13px;margin:13px 0}.status{background:#e1eee7;color:#173f34}.error{background:#fef0ee;color:#7a1b15}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #a36300;outline-offset:3px}@media(max-width:640px){.form{grid-template-columns:1fr 1fr}.form .btn{grid-column:1/-1}.row{align-items:flex-start;flex-wrap:wrap}.row form{margin-inline-start:auto}}@media(max-width:460px){.wrap{width:calc(100% - 24px);margin:20px auto}.card{padding:16px}.form{grid-template-columns:1fr}.form .btn{grid-column:auto}.row>*{max-width:100%}}
-    </style>
-</head>
-<body><main class="wrap">
-    <a class="back" href="/psychologist">← بازگشت به پنل روان‌شناس</a>
+<x-psychologist-shell title="برنامهٔ کاری">
+<div class="availability-page">
     <section class="card">
         <h1>برنامهٔ کاری هفتگی</h1>
         <p class="muted">زمان‌های آزاد خود را اضافه کن. مراجعان فقط در این بازه‌ها می‌توانند درخواست نوبت بدهند.</p>
@@ -54,5 +44,6 @@
             <div class="row"><span>{{ ['leave'=>'مرخصی','holiday'=>'تعطیلی','training'=>'آموزش','personal'=>'شخصی'][$exception->type] }}</span><span class="time">{{ $exception->starts_at->format('Y/m/d H:i') }} تا {{ $exception->ends_at->format('Y/m/d H:i') }}</span><form method="post" action="{{ route('psychologist.availability.exceptions.destroy', $exception) }}">@csrf @method('delete')<button class="delete">حذف</button></form></div>
         @empty <p class="muted">بازهٔ مسدودشده‌ای وجود ندارد.</p> @endforelse
     </section>
-</main></body>
-</html>
+
+</div>
+</x-psychologist-shell>
