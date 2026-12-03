@@ -1,6 +1,6 @@
 
     <div class="top"><h1>نوبت‌های من</h1><a href="{{ auth()->user()->role === 'psychologist' ? '/psychologist' : '/client' }}">بازگشت به پنل</a></div>
-    @if(auth()->user()->role === 'psychologist')<details class="filter-drawer"><summary>فیلترها</summary>@endif
+    @if(auth()->user()->role === 'psychologist')<details class="filter-drawer"><summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 5h18l-7 8v5l-4 2v-7z"/></svg> فیلترها</summary>@endif
     <form method="get" aria-label="فیلتر نوبت‌ها" class="filters">
         <label>وضعیت نوبت<br><select name="status"><option value="">همه</option>@foreach(['pending_payment'=>'در انتظار پرداخت','confirmed'=>'تأییدشده','completed'=>'برگزارشده','cancelled'=>'لغوشده','expired'=>'منقضی‌شده'] as $value => $label)<option value="{{ $value }}" @selected(request('status') === $value)>{{ $label }}</option>@endforeach</select></label>
         <label>وضعیت جلسه<br><select name="session_status"><option value="">همه</option>@foreach(['not_started'=>'شروع‌نشده','technical_issue'=>'اختلال فنی گزارش‌شده','incomplete'=>'ناتمام گزارش‌شده'] as $value => $label)<option value="{{ $value }}" @selected(request('session_status') === $value)>{{ $label }}</option>@endforeach</select></label>
