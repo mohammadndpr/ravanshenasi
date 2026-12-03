@@ -12,3 +12,5 @@
 @media (max-width: 1023px) { .fi-sidebar { box-shadow: 0 0 20px rgb(34 45 70 / 15%); } }
 
 .counselor-refresh{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:8px 16px;border-radius:6px;background:#e87829;color:#fff;font-size:14px;font-weight:700;text-decoration:none}.counselor-refresh:hover{background:#cc6520}.counselor-refresh:focus-visible{outline:3px solid #e9a23b;outline-offset:3px}@media(max-width:640px){.counselor-refresh{font-size:12px;padding:8px}}
+
+.counselor-settings-tab{position:fixed;left:0;top:48%;z-index:20;display:flex;align-items:center;justify-content:center;width:44px;height:48px;color:#fff;background:#155bc7;border-radius:0 8px 8px 0;box-shadow:0 3px 10px #1c3d6c33;font-size:25px;text-decoration:none}.counselor-settings-tab:focus-visible{outline:3px solid #e9a23b;outline-offset:3px}
