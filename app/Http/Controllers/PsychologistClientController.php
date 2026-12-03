@@ -14,12 +14,8 @@ class PsychologistClientController extends Controller
 
         abort_unless((bool) config('app.clinical_case_access_enabled'), 423);
 
-        $search = $request->validate(['search' => ['nullable', 'string', 'max:100']])['search'] ?? null;
-
         $cases = ClinicalCase::query()->where('psychologist_id', $request->user()->id)
-            ->where('status', 'open')
-            ->when(filled($search), fn ($query) => $query->whereHas('client', fn ($client) => $client->where('name', 'like', '%'.trim($search).'%')))
-            ->with('client')->orderByDesc('id')->paginate(20)->withQueryString();
+            ->where('status', 'open')->with('client')->orderByDesc('id')->paginate(20);
 
         return response()->view('psychologists.clients', compact('cases'))->header('Cache-Control', 'no-store, private');
     }
