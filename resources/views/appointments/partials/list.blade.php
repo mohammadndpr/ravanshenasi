@@ -35,7 +35,7 @@
             $statusLabels = ['pending_payment' => 'در انتظار پرداخت', 'confirmed' => 'تأییدشده', 'completed' => 'برگزارشده', 'cancelled' => 'لغوشده', 'expired' => 'منقضی‌شده'];
         @endphp
         @if(auth()->user()->role === 'psychologist')
-        <tr><td data-label="مراجع">{{ $otherParty->name }}</td><td data-label="مشاور">{{ auth()->user()->name }}</td><td data-label="تاریخ و ساعت">{{ \\App\\Support\\PersianDate::format($appointment->starts_at) }} · {{ $appointment->starts_at->copy()->timezone(config('app.timezone'))->format('H:i') }}</td><td data-label="وضعیت نوبت">{{ $statusLabels[$appointment->status] ?? $appointment->status }}</td><td data-label="وضعیت جلسه">{{ ['not_started'=>'شروع‌نشده','technical_issue'=>'اختلال فنی','incomplete'=>'ناتمام'][$appointment->session_status] ?? 'نامشخص' }}</td><td data-label="عملیات"><a href="{{ route('appointments.show', $appointment) }}">جزئیات</a></td></tr>
+        <tr><td data-label="مراجع">{{ $otherParty->name }}</td><td data-label="مشاور">{{ auth()->user()->name }}</td><td data-label="تاریخ و ساعت">{{ \App\Support\PersianDate::format($appointment->starts_at) }} · {{ $appointment->starts_at->copy()->timezone(config('app.timezone'))->format('H:i') }}</td><td data-label="وضعیت نوبت">{{ $statusLabels[$appointment->status] ?? $appointment->status }}</td><td data-label="وضعیت جلسه">{{ ['not_started'=>'شروع‌نشده','technical_issue'=>'اختلال فنی','incomplete'=>'ناتمام'][$appointment->session_status] ?? 'نامشخص' }}</td><td data-label="عملیات"><a href="{{ route('appointments.show', $appointment) }}">جزئیات</a></td></tr>
         <tr class="appointment-extra"><td colspan="6"><details><summary>درخواست‌ها و عملیات</summary>
         @endif
         <article class="card">
