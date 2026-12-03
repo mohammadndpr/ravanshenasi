@@ -1,5 +1,5 @@
-<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>پروندهٔ مراجع</title><style>body{font-family:Tahoma,sans-serif;background:#f7f8f4;color:#172e2b}main{max-width:900px;margin:2rem auto;padding:1rem}section,article{background:white;border:1px solid #ddd;border-radius:12px;padding:1rem;margin:1rem 0}label{display:block;margin:.7rem 0}textarea{width:100%;min-height:4rem;box-sizing:border-box}button{padding:.5rem}pre{white-space:pre-wrap;font:inherit;overflow-wrap:anywhere}</style></head><body><main>
-<a href="{{ route('psychologist.clients.index') }}">بازگشت به مراجعان</a><h1>پروندهٔ {{ $case->client->name }}</h1><p>اطلاعات این صفحه محرمانه است.</p>
+<x-psychologist-shell title="پروندهٔ مراجع">
+<div class="case-page"><h1>پروندهٔ {{ $case->client->name }}</h1><p>اطلاعات این صفحه محرمانه است.</p>
 @if(session('status'))<p role="status">{{ session('status') }}</p>@endif
 @if($errors->any())<div role="alert">@foreach($errors->all() as $error)<p>{{ $error }}</p>@endforeach</div>@endif
 <section><h2>یادداشت‌های جلسات</h2>
@@ -25,4 +25,5 @@
 <label>مشاور مقصد <select name="target_id" required>@foreach($referralTargets as $target)<option value="{{ $target->id }}">{{ $target->name }}</option>@endforeach</select></label>
 <label>علت <select name="reason"><option value="specialty">نیاز به تخصص دیگر</option><option value="continuity">تداوم مراقبت</option><option value="client_request">درخواست مراجع</option><option value="other">سایر</option></select></label>
 <label>توضیح کوتاه قابل اشتراک با مراجع و مشاور مقصد<textarea name="note" maxlength="1000"></textarea></label><button>درخواست رضایت و ارجاع</button></form>@else<p>مشاور دیگری برای ارجاع در دسترس نیست.</p>@endif</section>
-</main></body></html>
+</div>
+</x-psychologist-shell>
