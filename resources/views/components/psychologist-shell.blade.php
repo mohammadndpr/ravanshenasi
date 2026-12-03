@@ -26,7 +26,7 @@
         </nav>
     </aside>
     <div class="workspace">
-        <header class="topbar"><span class="topbar-title">{{ $title }}</span><div class="topbar-user"><a href="{{ route('notifications.index') }}" aria-label="اعلان‌ها"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 17h14l-2-3V9a5 5 0 0 0-10 0v5zM10 20h4"/></svg></a><a href="{{ route('psychologist.profile-settings') }}">{{ auth()->user()->name }}</a></div></header>
+        <header class="topbar"><a class="refresh-link" href="{{ request()->fullUrl() }}">↻ <span>به‌روزرسانی</span></a><div class="topbar-user"><a href="{{ route('notifications.index') }}" aria-label="اعلان‌ها"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 17h14l-2-3V9a5 5 0 0 0-10 0v5zM10 20h4"/></svg></a><a href="{{ route('psychologist.profile-settings') }}"><span class="user-avatar" aria-hidden="true">{{ mb_substr(auth()->user()->name, 0, 1) }}</span><span>{{ auth()->user()->name }}</span></a></div></header>
         <main><div class="breadcrumb"><a href="{{ url('/psychologist') }}">داشبورد</a><span> / </span>{{ $title }}</div><section class="content-card">{{ $slot }}</section></main>
         <footer>پنل مشاور</footer>
     </div>
