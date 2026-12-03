@@ -33,6 +33,7 @@ class CounselorDashboardTest extends TestCase
         SessionNote::create(['clinical_case_id' => $case->id, 'appointment_id' => $appointment->id, 'author_id' => $psychologist->id, 'version' => 1, 'status' => 'draft', 'content' => ['focus' => 'متن محرمانه']]);
         Livewire::withoutLazyLoading();
         $this->actingAs($psychologist)->get('/psychologist')->assertOk()->assertSee('نوبت بعدی')->assertSee('برنامهٔ امروز')
+            ->assertSee('به‌روزرسانی مجدد')->assertSee('تنظیمات پروفایل')->assertSee('psychologist-panel.css')
             ->assertSee('1404/01/01')->assertSee('سارا')->assertDontSee('محرمانه')->assertDontSee('نیلوفر')->assertDontSee('متن محرمانه')
             ->assertDontSee('99,999')->assertSee('پیش‌نویس‌های یادداشت')->assertSee(route('psychologist.cases.show', $case));
         Carbon::setTestNow();
