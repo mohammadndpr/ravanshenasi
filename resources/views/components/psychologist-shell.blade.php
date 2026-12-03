@@ -11,7 +11,7 @@
 <div class="panel">
     <aside class="sidebar">
         <a class="brand" href="{{ url('/psychologist') }}">مرکز مشاوره</a>
-        <nav aria-label="منوی پنل">
+        <details class="mobile-navigation" open><summary>منوی پنل</summary><nav aria-label="منوی پنل">
             <a href="{{ url('/psychologist') }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20H3z"/><path d="M9 20v-6h6v6"/></svg> <span>داشبورد</span></a>
             <details @if(request()->routeIs('psychologist.clients.*', 'psychologist.cases.*', 'psychologist.referrals.*')) open @endif><summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="8" r="3"/><path d="M5 20v-2a7 7 0 0 1 14 0v2zM5 13a3 3 0 1 1 2-5.3M19 13a3 3 0 1 0-2-5.3"/></svg> <span>مراجع</span></summary>
                 <a class="{{ request()->routeIs('psychologist.clients.*', 'psychologist.cases.*') ? 'active' : '' }}" @if(request()->routeIs('psychologist.clients.*')) aria-current="page" @endif href="{{ route('psychologist.clients.index') }}">مراجعان من</a>
@@ -23,7 +23,7 @@
                 <a class="{{ request()->routeIs('psychologist.availability.*') ? 'active' : '' }}" @if(request()->routeIs('psychologist.availability.*')) aria-current="page" @endif href="{{ route('psychologist.availability.index') }}">برنامهٔ کاری</a>
                 <a class="{{ request()->routeIs('psychologist.assessments.*') ? 'active' : '' }}" @if(request()->routeIs('psychologist.assessments.*')) aria-current="page" @endif href="{{ route('psychologist.assessments.index') }}">فهرست ارزیابی‌ها</a>
             </details>
-        </nav>
+        </nav></details>
     </aside>
     <div class="workspace">
         <header class="topbar"><span class="topbar-spacer" aria-hidden="true"></span><div class="topbar-user"><a class="refresh-link" href="{{ request()->fullUrl() }}">↻ <span>به‌روزرسانی مجدد</span></a><a href="{{ route('notifications.index') }}" aria-label="اعلان‌ها"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 17h14l-2-3V9a5 5 0 0 0-10 0v5zM10 20h4"/></svg></a><a href="{{ route('psychologist.profile-settings') }}"><span class="user-avatar" aria-hidden="true">{{ mb_substr(auth()->user()->name, 0, 1) }}</span><span>{{ auth()->user()->name }}</span></a></div></header>
