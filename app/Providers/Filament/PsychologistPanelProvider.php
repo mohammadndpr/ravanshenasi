@@ -15,6 +15,7 @@ class PsychologistPanelProvider extends PanelProvider
             ->default(false)
             ->id('psychologist')
             ->path('psychologist')
+            ->renderHook('panels::head.end', fn (): string => '<link rel="stylesheet" href="'.asset('css/psychologist-panel.css').'">')
             ->spa()
             ->login(\App\Filament\Auth\SecureLogin::class)
             ->multiFactorAuthentication([\Filament\Auth\MultiFactor\App\AppAuthentication::make()->recoverable()->codeWindow(1)], isRequired: true)

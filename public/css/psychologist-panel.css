@@ -1,0 +1,12 @@
+/* Panel shell based on the supplied reference images. */
+.fi-body { background: #f5f6f8; color: #242a33; font-family: Tahoma, sans-serif; }
+.fi-sidebar { background: #fff; box-shadow: -2px 0 15px rgb(34 45 70 / 5%); }
+.fi-sidebar-header { background: #fff; box-shadow: none; }
+.fi-sidebar-item-btn { border-radius: 7px; min-height: 48px; }
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn { background: #1452c4; color: #fff; }
+.fi-sidebar-item.fi-active .fi-sidebar-item-label, .fi-sidebar-item.fi-active .fi-sidebar-item-icon { color: #fff; }
+.fi-topbar { background: #fff; box-shadow: 0 2px 12px rgb(34 45 70 / 8%); }
+.fi-main { max-width: none; }
+.fi-section, .fi-wi-stats-overview-stat, .fi-ta { border-radius: 8px; }
+.fi-btn { border-radius: 6px; }
+@media (max-width: 1023px) { .fi-sidebar { box-shadow: 0 0 20px rgb(34 45 70 / 15%); } }
