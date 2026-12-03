@@ -25,12 +25,19 @@
     @if(auth()->user()->role === 'psychologist')</details>@endif
     @if ($errors->any())<div role="alert" class="status">{{ $errors->first() }}</div>@endif
     @if(session('status'))<div class="status">{{ session('status') }}</div>@endif
+    @if(auth()->user()->role === 'psychologist')
+    <div class="appointment-table-wrap"><table class="appointment-table"><thead><tr><th>مراجع</th><th>مشاور</th><th>تاریخ و ساعت</th><th>وضعیت نوبت</th><th>وضعیت جلسه</th><th>عملیات</th></tr></thead><tbody>
+    @endif
     @forelse($appointments as $appointment)
         @php
             $otherParty = auth()->user()->role === 'client' ? $appointment->psychologist : $appointment->client;
             $canJoin = $appointment->status === 'confirmed' && now()->between($appointment->starts_at->copy()->subMinutes(15), $appointment->ends_at->copy()->addMinutes(30));
             $statusLabels = ['pending_payment' => 'در انتظار پرداخت', 'confirmed' => 'تأییدشده', 'completed' => 'برگزارشده', 'cancelled' => 'لغوشده', 'expired' => 'منقضی‌شده'];
         @endphp
+        @if(auth()->user()->role === 'psychologist')
+        <tr><td>{{ $otherParty->name }}</td><td>{{ auth()->user()->name }}</td><td>{{ \\App\\Support\\PersianDate::format($appointment->starts_at) }} · {{ $appointment->starts_at->copy()->timezone(config('app.timezone'))->format('H:i') }}</td><td>{{ $statusLabels[$appointment->status] ?? $appointment->status }}</td><td>{{ ['not_started'=>'شروع‌نشده','technical_issue'=>'اختلال فنی','incomplete'=>'ناتمام'][$appointment->session_status] ?? 'نامشخص' }}</td><td><a href="{{ route('appointments.show', $appointment) }}">جزئیات</a></td></tr>
+        <tr class="appointment-extra"><td colspan="6"><details><summary>درخواست‌ها و عملیات</summary>
+        @endif
         <article class="card">
             <div><h2>{{ auth()->user()->role === 'client' ? 'روان‌شناس' : 'مراجع' }}: {{ $otherParty->name }}</h2><div class="muted">{{ \App\Support\PersianDate::format($appointment->starts_at) }} · {{ $appointment->starts_at->copy()->timezone(config('app.timezone'))->format('H:i') }} تا {{ $appointment->ends_at->copy()->timezone(config('app.timezone'))->format('H:i') }} · {{ config('app.timezone') }} · {{ number_format($appointment->price) }} تومان</div><span class="badge">{{ $statusLabels[$appointment->status] ?? $appointment->status }}</span> @if($appointment->status === 'pending_payment' && $appointment->hold_expires_at)<span class="badge">مهلت رزرو موقت: {{ \App\Support\PersianDate::format($appointment->hold_expires_at) }} {{ $appointment->hold_expires_at->copy()->timezone(config('app.timezone'))->format('H:i') }} — پرداخت هنوز در دسترس نیست</span>@endif <span class="badge">جلسه: {{ ['not_started'=>'شروع‌نشده','technical_issue'=>'گزارش اختلال فنی','incomplete'=>'گزارش ناتمام'][$appointment->session_status] ?? 'نامشخص' }}</span></div>
             <div><a class="btn" href="{{ route('appointments.show', $appointment) }}">جزئیات</a> @if($appointment->status === 'confirmed')<a class="btn" href="{{ route('appointments.meeting', $appointment) }}">آماده‌سازی جلسه</a>@endif</div>
@@ -60,7 +67,9 @@
                 </details>
             @endif
         </article>
+        @if(auth()->user()->role === 'psychologist')</details></td></tr>@endif
     @empty
-        <div class="empty">هنوز نوبتی ثبت نشده است.</div>
+        @if(auth()->user()->role === 'psychologist')<tr><td colspan="6" class="empty">هنوز نوبتی ثبت نشده است.</td></tr>@else<div class="empty">هنوز نوبتی ثبت نشده است.</div>@endif
     @endforelse
+    @if(auth()->user()->role === 'psychologist')</tbody></table></div>@endif
     {{ $appointments->links() }}
