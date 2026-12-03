@@ -12,12 +12,12 @@
     <aside class="sidebar">
         <a class="brand" href="{{ url('/psychologist') }}">مرکز مشاوره</a>
         <nav aria-label="منوی پنل">
-            <a href="{{ url('/psychologist') }}">⌂ <span>داشبورد</span></a>
-            <details open><summary>♧ <span>مراجع</span></summary>
+            <a href="{{ url('/psychologist') }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20H3z"/><path d="M9 20v-6h6v6"/></svg> <span>داشبورد</span></a>
+            <details open><summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="8" r="3"/><path d="M5 20v-2a7 7 0 0 1 14 0v2zM5 13a3 3 0 1 1 2-5.3M19 13a3 3 0 1 0-2-5.3"/></svg> <span>مراجع</span></summary>
                 <a class="{{ request()->routeIs('psychologist.clients.*') ? 'active' : '' }}" @if(request()->routeIs('psychologist.clients.*')) aria-current="page" @endif href="{{ route('psychologist.clients.index') }}">مراجعان من</a>
                 <a class="{{ request()->routeIs('psychologist.referrals.*') ? 'active' : '' }}" @if(request()->routeIs('psychologist.referrals.*')) aria-current="page" @endif href="{{ route('psychologist.referrals.index') }}">ارجاع‌های ورودی</a>
             </details>
-            <details open><summary>▣ <span>مشاوره</span></summary>
+            <details open><summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h6"/></svg> <span>مشاوره</span></summary>
                 <a class="{{ request()->routeIs('appointments.*') ? 'active' : '' }}" @if(request()->routeIs('appointments.*')) aria-current="page" @endif href="{{ route('appointments.index') }}">نمایش نوبت‌ها</a>
                 <a class="{{ request()->routeIs('psychologist.calendar') ? 'active' : '' }}" @if(request()->routeIs('psychologist.calendar')) aria-current="page" @endif href="{{ route('psychologist.calendar') }}">تقویم نوبت‌ها</a>
                 <a class="{{ request()->routeIs('psychologist.availability.*') ? 'active' : '' }}" @if(request()->routeIs('psychologist.availability.*')) aria-current="page" @endif href="{{ route('psychologist.availability.index') }}">برنامهٔ کاری</a>
@@ -26,7 +26,7 @@
         </nav>
     </aside>
     <div class="workspace">
-        <header class="topbar"><span class="topbar-title">{{ $title }}</span><div class="topbar-user"><a href="{{ route('notifications.index') }}" aria-label="اعلان‌ها">♧</a><a href="{{ route('psychologist.profile-settings') }}">{{ auth()->user()->name }}</a></div></header>
+        <header class="topbar"><span class="topbar-title">{{ $title }}</span><div class="topbar-user"><a href="{{ route('notifications.index') }}" aria-label="اعلان‌ها"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 17h14l-2-3V9a5 5 0 0 0-10 0v5zM10 20h4"/></svg></a><a href="{{ route('psychologist.profile-settings') }}">{{ auth()->user()->name }}</a></div></header>
         <main><div class="breadcrumb"><a href="{{ url('/psychologist') }}">داشبورد</a><span> / </span>{{ $title }}</div><section class="content-card">{{ $slot }}</section></main>
         <footer>پنل مشاور</footer>
     </div>
