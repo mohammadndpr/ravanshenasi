@@ -63,6 +63,13 @@ class CounselorVisualCaptureTest extends TestCase
             'case-detail' => route('psychologist.cases.show', $case),
         ];
 
+        // Static captures use the same local font as the live pages, without network requests.
+        $fontUrls = [];
+        foreach (['Regular', 'Bold'] as $weight) {
+            $file = 'Vazirmatn-'.$weight.'.woff2';
+            $fontUrls["../fonts/".$file] = 'data:font/woff2;base64,'.base64_encode(file_get_contents(public_path('fonts/'.$file)));
+        }
+
         foreach ($pages as $name => $url) {
             $response = $this->actingAs($counselor)->get($url)->assertOk();
             $html = $response->getContent();
@@ -86,6 +93,8 @@ class CounselorVisualCaptureTest extends TestCase
 
             $html = str_replace('<link rel="stylesheet" href="'.asset('css/counselor-shell.css').'">', '<style>'.$css.'</style>', $html);
             $html = str_replace('<script src="'.asset('js/persian-date-picker.js').'"></script>', '<script>'.file_get_contents(public_path('js/persian-date-picker.js')).'</script>', $html);
+
+            $html = strtr($html, $fontUrls);
 
             if ($name === 'appointment-intake') {
                 $html = str_replace('<details class="booking-layout">', '<details class="booking-layout" open>', $html);

@@ -23,3 +23,8 @@
 .fi-sidebar{box-shadow:-1px 0 4px #25354a0a}.fi-sidebar-item-btn{min-height:36px;border-radius:4px;padding-block:6px}.fi-sidebar-item.fi-active>.fi-sidebar-item-btn{background:#0878f5}.fi-topbar{box-shadow:0 2px 6px #25354a12}.fi-topbar>nav{min-height:48px}.fi-section,.fi-wi-stats-overview-stat,.fi-ta{border-radius:5px}.fi-btn{border-radius:4px}.counselor-refresh{min-height:32px;padding:4px 12px;background:#ff781b;border-radius:4px;font-size:12px}.counselor-settings-tab{width:34px;height:36px;background:#0878f5;border-radius:0 5px 5px 0;font-size:20px}.counselor-topbar-links{gap:8px}.counselor-topbar-links a{min-height:32px;padding:4px 8px}.counselor-topbar-links svg{width:17px;height:17px}
 
 .counselor-quick-call{display:inline-flex;align-items:center;justify-content:center;background:#168b32;color:white;min-height:32px;padding:4px 12px;border-radius:4px;font-size:12px;white-space:nowrap}.counselor-quick-call:hover{background:#116e27}.counselor-quick-call:focus-visible{outline:2px solid #0878f5;outline-offset:2px}.counselor-profile-link{background:transparent}.fi-sidebar-item-icon{width:17px;height:17px}
+
+@font-face{font-family:Vazirmatn;src:url('../fonts/Vazirmatn-Regular.woff2') format('woff2');font-style:normal;font-weight:400 500;font-display:swap}
+@font-face{font-family:Vazirmatn;src:url('../fonts/Vazirmatn-Bold.woff2') format('woff2');font-style:normal;font-weight:600 900;font-display:swap}
+
+.fi-body{font-size:14px}.fi-sidebar-item-btn{min-height:40px}.fi-topbar>nav{min-height:54px}
