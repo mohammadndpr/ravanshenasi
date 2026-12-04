@@ -87,6 +87,10 @@ Route::middleware(['auth', \App\Http\Middleware\EnsureMfaVerified::class])->grou
         abort_unless($request->user()->is_active && $request->user()->isPsychologist(), 403);
         return view('psychologists.case-intake');
     })->name('psychologist.case-intake');
+    Route::get('/psychologist/credit-lookup', function (\Illuminate\Http\Request $request) {
+        abort_unless($request->user()->is_active && $request->user()->isPsychologist(), 403);
+        return view('psychologists.credit-lookup');
+    })->name('psychologist.credit-lookup');
     Route::get('/psychologist/manual-call', function (\Illuminate\Http\Request $request) {
         abort_unless($request->user()->is_active && $request->user()->isPsychologist(), 403);
         return view('psychologists.manual-call');
