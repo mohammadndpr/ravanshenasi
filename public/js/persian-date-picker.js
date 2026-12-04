@@ -43,7 +43,11 @@
         picker.id = 'persian-picker-' + name;
         picker.hidden = true;
         trigger.setAttribute('aria-controls', picker.id);
-        label.append(trigger, picker);
+        const inputWrap = document.createElement('span');
+        inputWrap.className = 'date-picker-input';
+        input.before(inputWrap);
+        inputWrap.append(input, trigger);
+        label.append(picker);
         let month = firstOfMonth(today());
         const close = () => { picker.hidden = true; trigger.setAttribute('aria-expanded', 'false'); };
         function render() {
