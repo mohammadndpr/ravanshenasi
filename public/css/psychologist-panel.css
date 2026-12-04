@@ -14,3 +14,6 @@
 .counselor-refresh{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:8px 16px;border-radius:6px;background:#e87829;color:#fff;font-size:14px;font-weight:700;text-decoration:none}.counselor-refresh:hover{background:#cc6520}.counselor-refresh:focus-visible{outline:3px solid #e9a23b;outline-offset:3px}@media(max-width:640px){.counselor-refresh{font-size:12px;padding:8px}}
 
 .counselor-settings-tab{position:fixed;left:0;top:48%;z-index:20;display:flex;align-items:center;justify-content:center;width:44px;height:48px;color:#fff;background:#155bc7;border-radius:0 8px 8px 0;box-shadow:0 3px 10px #1c3d6c33;font-size:25px;text-decoration:none}.counselor-settings-tab:focus-visible{outline:3px solid #e9a23b;outline-offset:3px}
+
+
+.counselor-topbar-links{display:flex;align-items:center;gap:12px}.counselor-topbar-links a{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:8px;color:#344154;text-decoration:none}.counselor-topbar-links svg{width:22px;height:22px}.counselor-profile-link{border-radius:6px;background:#f0f3f8;font-size:13px;font-weight:600}.counselor-topbar-links a:focus-visible{outline:3px solid #e9a23b;outline-offset:3px}@media(max-width:640px){.counselor-profile-link{max-width:110px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}}

@@ -34,6 +34,7 @@ class CounselorDashboardTest extends TestCase
         Livewire::withoutLazyLoading();
         $this->actingAs($psychologist)->get('/psychologist')->assertOk()->assertSee('نوبت بعدی')->assertSee('برنامهٔ امروز')
             ->assertSee('به‌روزرسانی مجدد')->assertSee('تنظیمات پروفایل')->assertSee('psychologist-panel.css')
+            ->assertSee(route('notifications.index'))->assertSee(route('psychologist.profile-settings'))->assertSee('مشاور اول')
             ->assertSee('1404/01/01')->assertSee('سارا')->assertDontSee('محرمانه')->assertDontSee('نیلوفر')->assertDontSee('متن محرمانه')
             ->assertDontSee('99,999')->assertSee('پیش‌نویس‌های یادداشت')->assertSee(route('psychologist.cases.show', $case));
         Carbon::setTestNow();
