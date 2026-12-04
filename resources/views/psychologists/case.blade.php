@@ -1,5 +1,5 @@
 <x-psychologist-shell title="پروندهٔ مراجع">
-<div class="case-page"><h1>پروندهٔ {{ $case->client->name }}</h1><p>اطلاعات این صفحه محرمانه است.</p>
+<div class="case-page"><h1>پروندهٔ {{ $case->client->name }}</h1><p class="case-confidential">اطلاعات این صفحه محرمانه است.</p>
 <section class="case-client-summary" aria-labelledby="case-client-title"><h2 id="case-client-title">اطلاعات مراجع</h2><dl><div><dt>نام</dt><dd>{{ $case->client->name }}</dd></div><div><dt>تاریخ تشکیل پرونده</dt><dd>{{ $case->created_at ? \App\Support\PersianDate::format($case->created_at) : '—' }}</dd></div><div><dt>وضعیت پرونده</dt><dd>باز</dd></div></dl></section>
 <nav class="case-page-nav" aria-label="بخش‌های پرونده"><a href="#case-notes">یادداشت‌های جلسات</a><a href="#case-referral">درخواست ارجاع</a></nav>
 @if(session('status'))<p role="status">{{ session('status') }}</p>@endif
@@ -20,7 +20,7 @@
 <div class="clinical-fields">@foreach(['focus'=>'موضوع','observations'=>'مشاهدات','intervention'=>'مداخله','progress'=>'پیشرفت','plan'=>'برنامه','follow_up'=>'پیگیری'] as $key => $label)<label>{{ $label }}<textarea name="{{ $key }}">{{ $draft[$key] ?? '' }}</textarea></label>@endforeach</div>
 <label><input type="checkbox" name="urgent_follow_up" value="1" @checked($draft['urgent_follow_up'] ?? false)> نیازمند پیگیری فوری طبق پروتکل مرکز</label>
 @if($latest && $latest->status === 'final')<label>علت اصلاح <input name="correction_reason" required maxlength="1000"></label>@endif
-<button name="action" value="draft">ذخیرهٔ پیش‌نویس</button><button name="action" value="finalize" onclick="return confirm('یادداشت نهایی شود؟ پس از آن فقط با ثبت نسخهٔ اصلاحی قابل تغییر است.')">ثبت نهایی</button></form></section>
+<button class="case-draft" name="action" value="draft">ذخیرهٔ پیش‌نویس</button><button class="case-finalize" name="action" value="finalize" onclick="return confirm('یادداشت نهایی شود؟ پس از آن فقط با ثبت نسخهٔ اصلاحی قابل تغییر است.')">ثبت نهایی</button></form></section>
 @endforeach
 <section id="case-referral"><h2>درخواست ارجاع</h2><p>ابتدا مراجع باید ارجاع را تأیید کند. فقط نام مراجع، علت و توضیح کوتاه زیر به مشاور مقصد ارائه می‌شود؛ یادداشت‌های این پرونده منتقل نمی‌شوند.</p>
 @if($referralTargets->isNotEmpty())<form method="post" action="{{ route('psychologist.referrals.store', $case) }}">@csrf

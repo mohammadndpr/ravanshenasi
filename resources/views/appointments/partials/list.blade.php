@@ -1,6 +1,6 @@
 
     <div class="top"><h1>نوبت‌های من</h1><a href="{{ auth()->user()->role === 'psychologist' ? '/psychologist' : '/client' }}">بازگشت به پنل</a></div>
-    @if(auth()->user()->role === 'psychologist')<details class="filter-drawer"><summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 5h18l-7 8v5l-4 2v-7z"/></svg> فیلترها</summary>@endif
+    @if(auth()->user()->role === 'psychologist')<div class="appointment-toolbar"><a class="appointment-new" href="{{ route('psychologist.appointment-intake') }}">+ ثبت نوبت مشاوره</a><details class="filter-drawer"><summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 5h18l-7 8v5l-4 2v-7z"/></svg> فیلترها</summary>@endif
     <form method="get" aria-label="فیلتر نوبت‌ها" class="filters">
         <label>وضعیت نوبت<br><select name="status"><option value="">همه</option>@foreach(['pending_payment'=>'در انتظار پرداخت','confirmed'=>'تأییدشده','completed'=>'برگزارشده','cancelled'=>'لغوشده','expired'=>'منقضی‌شده'] as $value => $label)<option value="{{ $value }}" @selected(request('status') === $value)>{{ $label }}</option>@endforeach</select></label>
         <label>وضعیت جلسه<br><select name="session_status"><option value="">همه</option>@foreach(['not_started'=>'شروع‌نشده','technical_issue'=>'اختلال فنی گزارش‌شده','incomplete'=>'ناتمام گزارش‌شده'] as $value => $label)<option value="{{ $value }}" @selected(request('session_status') === $value)>{{ $label }}</option>@endforeach</select></label>
@@ -22,11 +22,11 @@
         @endif
         <div class="filter-actions"><button class="btn" type="submit">اعمال فیلتر</button><a href="{{ route('appointments.index') }}">پاک کردن</a></div>
     </form>
-    @if(auth()->user()->role === 'psychologist')</details>@endif
+    @if(auth()->user()->role === 'psychologist')</details></div>@endif
     @if ($errors->any())<div role="alert" class="status">{{ $errors->first() }}</div>@endif
     @if(session('status'))<div class="status">{{ session('status') }}</div>@endif
     @if(auth()->user()->role === 'psychologist')
-    <div class="appointment-table-wrap"><table class="appointment-table"><thead><tr><th>مراجع</th><th>مشاور</th><th>تاریخ و ساعت</th><th>وضعیت نوبت</th><th>وضعیت جلسه</th><th>عملیات</th></tr></thead><tbody>
+    <div class="appointment-table-wrap"><table class="appointment-table"><thead><tr><th>شناسه نوبت</th><th>مراجع</th><th>مشاور</th><th>تاریخ و ساعت</th><th>وضعیت نوبت</th><th>وضعیت جلسه</th><th>عملیات</th></tr></thead><tbody>
     @endif
     @forelse($appointments as $appointment)
         @php
@@ -35,7 +35,7 @@
             $statusLabels = ['pending_payment' => 'در انتظار پرداخت', 'confirmed' => 'تأییدشده', 'completed' => 'برگزارشده', 'cancelled' => 'لغوشده', 'expired' => 'منقضی‌شده'];
         @endphp
         @if(auth()->user()->role === 'psychologist')
-        <tr><td data-label="مراجع">{{ $otherParty->name }}</td><td data-label="مشاور">{{ auth()->user()->name }}</td><td data-label="تاریخ و ساعت">{{ \App\Support\PersianDate::format($appointment->starts_at) }} · {{ $appointment->starts_at->copy()->timezone(config('app.timezone'))->format('H:i') }}</td><td data-label="وضعیت نوبت"><span class="appointment-status status-{{ $appointment->status }}">{{ $statusLabels[$appointment->status] ?? $appointment->status }}</span></td><td data-label="وضعیت جلسه">{{ ['not_started'=>'شروع‌نشده','technical_issue'=>'اختلال فنی','incomplete'=>'ناتمام'][$appointment->session_status] ?? 'نامشخص' }}</td><td data-label="عملیات"><details class="appointment-actions"><summary aria-label="عملیات نوبت">عملیات ⋮</summary><div class="appointment-action-menu"><a href="{{ route('appointments.show', $appointment) }}">نمایش نوبت</a>@if($appointment->status === 'confirmed')<a href="{{ route('appointments.meeting', $appointment) }}">آماده‌سازی جلسه</a>@endif<a href="#appointment-requests-{{ $appointment->id }}" onclick="document.getElementById('appointment-requests-{{ $appointment->id }}').open = true">درخواست‌ها و عملیات</a>@if($appointment->status === 'confirmed' && $appointment->starts_at->isFuture())<a href="#appointment-change-{{ $appointment->id }}" onclick="document.getElementById('appointment-requests-{{ $appointment->id }}').open = true; document.getElementById('appointment-change-{{ $appointment->id }}').open = true">درخواست تغییر زمان</a><button type="button" onclick="document.getElementById('cancel-request-{{ $appointment->id }}').showModal()">درخواست لغو نوبت</button>@endif</div></details>
+        <tr><td data-label="شناسه نوبت">{{ $appointment->id }}</td><td data-label="مراجع">{{ $otherParty->name }}</td><td data-label="مشاور">{{ auth()->user()->name }}</td><td data-label="تاریخ و ساعت">{{ \App\Support\PersianDate::format($appointment->starts_at) }} · {{ $appointment->starts_at->copy()->timezone(config('app.timezone'))->format('H:i') }}</td><td data-label="وضعیت نوبت"><span class="appointment-status status-{{ $appointment->status }}">{{ $statusLabels[$appointment->status] ?? $appointment->status }}</span></td><td data-label="وضعیت جلسه">{{ ['not_started'=>'شروع‌نشده','technical_issue'=>'اختلال فنی','incomplete'=>'ناتمام'][$appointment->session_status] ?? 'نامشخص' }}</td><td data-label="عملیات"><details class="appointment-actions"><summary aria-label="عملیات نوبت"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m4 16-1 5 5-1L20 8l-4-4zM14 6l4 4"/></svg><span>عملیات</span>⌄</summary><div class="appointment-action-menu"><a href="{{ route('appointments.show', $appointment) }}">نمایش نوبت</a>@if($appointment->status === 'confirmed')<a href="{{ route('appointments.meeting', $appointment) }}">آماده‌سازی جلسه</a>@endif<a href="#appointment-requests-{{ $appointment->id }}" onclick="document.getElementById('appointment-requests-{{ $appointment->id }}').open = true">درخواست‌ها و عملیات</a>@if($appointment->status === 'confirmed' && $appointment->starts_at->isFuture())<a href="#appointment-change-{{ $appointment->id }}" onclick="document.getElementById('appointment-requests-{{ $appointment->id }}').open = true; document.getElementById('appointment-change-{{ $appointment->id }}').open = true">درخواست تغییر زمان</a><button type="button" onclick="document.getElementById('cancel-request-{{ $appointment->id }}').showModal()">درخواست لغو نوبت</button>@endif</div></details>
         @if($appointment->status === 'confirmed' && $appointment->starts_at->isFuture())
         <dialog id="cancel-request-{{ $appointment->id }}" class="cancel-dialog" aria-labelledby="cancel-title-{{ $appointment->id }}" aria-describedby="cancel-description-{{ $appointment->id }}">
             <div class="cancel-symbol" aria-hidden="true">!</div>
@@ -61,7 +61,7 @@
         </dialog>
         @endif
         </td></tr>
-        <tr class="appointment-extra"><td colspan="6"><details id="appointment-requests-{{ $appointment->id }}"><summary>درخواست‌ها و عملیات</summary>
+        <tr class="appointment-extra"><td colspan="7"><details id="appointment-requests-{{ $appointment->id }}"><summary>درخواست‌ها و عملیات</summary>
         @endif
         <article class="card">
             <div><h2>{{ auth()->user()->role === 'client' ? 'روان‌شناس' : 'مراجع' }}: {{ $otherParty->name }}</h2><div class="muted">{{ \App\Support\PersianDate::format($appointment->starts_at) }} · {{ $appointment->starts_at->copy()->timezone(config('app.timezone'))->format('H:i') }} تا {{ $appointment->ends_at->copy()->timezone(config('app.timezone'))->format('H:i') }} · {{ config('app.timezone') }} · {{ number_format($appointment->price) }} تومان</div><span class="badge">{{ $statusLabels[$appointment->status] ?? $appointment->status }}</span> @if($appointment->status === 'pending_payment' && $appointment->hold_expires_at)<span class="badge">مهلت رزرو موقت: {{ \App\Support\PersianDate::format($appointment->hold_expires_at) }} {{ $appointment->hold_expires_at->copy()->timezone(config('app.timezone'))->format('H:i') }} — پرداخت هنوز در دسترس نیست</span>@endif <span class="badge">جلسه: {{ ['not_started'=>'شروع‌نشده','technical_issue'=>'گزارش اختلال فنی','incomplete'=>'گزارش ناتمام'][$appointment->session_status] ?? 'نامشخص' }}</span></div>
@@ -95,7 +95,7 @@
         </article>
         @if(auth()->user()->role === 'psychologist')</details></td></tr>@endif
     @empty
-        @if(auth()->user()->role === 'psychologist')<tr><td colspan="6" class="empty">هنوز نوبتی ثبت نشده است.</td></tr>@else<div class="empty">هنوز نوبتی ثبت نشده است.</div>@endif
+        @if(auth()->user()->role === 'psychologist')<tr><td colspan="7" class="empty">هنوز نوبتی ثبت نشده است.</td></tr>@else<div class="empty">هنوز نوبتی ثبت نشده است.</div>@endif
     @endforelse
     @if(auth()->user()->role === 'psychologist')</tbody></table></div>@endif
     {{ $appointments->links() }}
