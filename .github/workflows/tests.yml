@@ -27,6 +27,8 @@ jobs:
         run: composer install --no-interaction --prefer-dist --no-progress
       - name: Run feature tests
         run: php artisan test
+      - name: Publish Filament assets for visual capture
+        run: php artisan filament:assets
       - name: Generate synthetic panel pages
         env:
           PANEL_CAPTURE: '1'

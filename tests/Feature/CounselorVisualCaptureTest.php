@@ -8,6 +8,7 @@ use App\Models\ClinicalCase;
 use App\Http\Middleware\EnsureSensitiveReauthentication;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
+use Livewire\Livewire;
 
 class CounselorVisualCaptureTest extends TestCase
 {
@@ -29,7 +30,7 @@ class CounselorVisualCaptureTest extends TestCase
             'password' => 'password123', 'role' => 'client', 'is_active' => true,
         ]);
         $case = ClinicalCase::create(['client_id' => $client->id, 'psychologist_id' => $counselor->id, 'status' => 'open']);
-        $start = now()->addDay()->startOfHour();
+        $start = now()->addHour()->startOfHour();
         $appointment = Appointment::create([
             'psychologist_id' => $counselor->id, 'client_id' => $client->id,
             'starts_at' => $start, 'ends_at' => $start->copy()->addHour(),
@@ -45,7 +46,9 @@ class CounselorVisualCaptureTest extends TestCase
             mkdir($directory, 0755, true);
         }
 
+        Livewire::withoutLazyLoading();
         $pages = [
+            'dashboard' => url('/psychologist'),
             'manual-call' => route('psychologist.manual-call'),
             'invoices' => route('psychologist.invoices'),
             'case-intake' => route('psychologist.case-intake'),
@@ -63,6 +66,21 @@ class CounselorVisualCaptureTest extends TestCase
         foreach ($pages as $name => $url) {
             $response = $this->actingAs($counselor)->get($url)->assertOk();
             $html = $response->getContent();
+            if ($name === 'dashboard') {
+                preg_match_all('/<link\\b[^>]*>/i', $html, $links);
+                foreach ($links[0] as $link) {
+                    if (! str_contains($link, 'stylesheet') || ! preg_match('/href="([^"]+)"/', $link, $matches)) {
+                        continue;
+                    }
+                    $path = parse_url(html_entity_decode($matches[1]), PHP_URL_PATH);
+                    $file = $path ? realpath(public_path(ltrim($path, '/'))) : false;
+                    $root = realpath(public_path());
+                    if ($file && $root && str_starts_with($file, $root.DIRECTORY_SEPARATOR) && is_file($file)) {
+                        $html = str_replace($link, '<style>'.file_get_contents($file).'</style>', $html);
+                    }
+                }
+            }
+
             $html = str_replace('<link rel="stylesheet" href="'.asset('css/counselor-shell.css').'">', '<style>'.$css.'</style>', $html);
             $html = str_replace('<script src="'.asset('js/persian-date-picker.js').'"></script>', '<script>'.file_get_contents(public_path('js/persian-date-picker.js')).'</script>', $html);
 
