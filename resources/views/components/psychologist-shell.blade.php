@@ -39,5 +39,14 @@
         <a class="settings-tab" href="{{ route('psychologist.profile-settings') }}" aria-label="تنظیمات پروفایل"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 2.5 14 4l2.5-.2 1 2.3 2.2 1 .1 2.5 1.7 2-1.7 2-.1 2.5-2.2 1-1 2.3L14 20l-2 1.5L10 20l-2.5.2-1-2.3-2.2-1-.1-2.5-1.7-2 1.7-2 .1-2.5 2.2-1 1-2.3L10 4z"/><circle cx="12" cy="12" r="3"/></svg></a>
     </div>
 </div>
+<script>
+    (() => {
+        const navigation = document.querySelector('.mobile-navigation');
+        const mobile = window.matchMedia('(max-width: 700px)');
+        const adjustNavigation = () => { navigation.open = !mobile.matches; };
+        adjustNavigation();
+        mobile.addEventListener('change', adjustNavigation);
+    })();
+</script>
 </body>
 </html>
