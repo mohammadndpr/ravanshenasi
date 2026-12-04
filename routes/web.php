@@ -74,6 +74,14 @@ Route::middleware(['auth', \App\Http\Middleware\EnsureMfaVerified::class])->grou
     Route::get('/admin/clinical-assignments', [AdminClinicalAssignmentController::class, 'index'])->name('admin.clinical-assignments.index');
     Route::post('/admin/clinical-cases/{case}/close', [AdminClinicalAssignmentController::class, 'close'])->name('admin.clinical-assignments.close');
     Route::post('/admin/clinical-assignments/{appointment}', [AdminClinicalAssignmentController::class, 'store'])->name('admin.clinical-assignments.store');
+    Route::get('/psychologist/manual-call', function (\Illuminate\Http\Request $request) {
+        abort_unless($request->user()->is_active && $request->user()->isPsychologist(), 403);
+        return view('psychologists.manual-call');
+    })->name('psychologist.manual-call');
+    Route::get('/psychologist/invoices', function (\Illuminate\Http\Request $request) {
+        abort_unless($request->user()->is_active && $request->user()->isPsychologist(), 403);
+        return view('psychologists.invoices');
+    })->name('psychologist.invoices');
     Route::get('/psychologist/calendar', [PsychologistCalendarController::class, 'index'])->name('psychologist.calendar');
     Route::get('/psychologist/reauthenticate', [SensitiveReauthenticationController::class, 'show'])->name('psychologist.reauthenticate');
     Route::post('/psychologist/reauthenticate', [SensitiveReauthenticationController::class, 'confirm'])->middleware('throttle:10,1')->name('psychologist.reauthenticate.confirm');
