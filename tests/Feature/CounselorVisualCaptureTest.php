@@ -72,6 +72,10 @@ class CounselorVisualCaptureTest extends TestCase
                 $actions = str_replace('<details class="appointment-actions">', '<details class="appointment-actions" open>', $html);
                 file_put_contents($directory.'/appointments-filters.html', $filters);
                 file_put_contents($directory.'/appointments-actions.html', $actions);
+                $change = str_replace('<details id="appointment-requests-'.$appointment->id.'">', '<details id="appointment-requests-'.$appointment->id.'" open>', $html);
+                $change = str_replace('<details id="appointment-change-'.$appointment->id.'"', '<details open id="appointment-change-'.$appointment->id.'"', $change);
+                file_put_contents($directory.'/appointments-change.html', $change);
+
                 $cancel = str_replace('</body>', '<script>document.querySelector(".cancel-dialog").showModal();</script></body>', $html);
                 file_put_contents($directory.'/appointments-cancel.html', $cancel);
 
