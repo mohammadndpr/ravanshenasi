@@ -34,6 +34,7 @@ jobs:
       - name: Verify Persian date picker in browser
         run: |
           google-chrome --headless --no-sandbox --disable-gpu --disable-dev-shm-usage --dump-dom "file://$PWD/storage/app/panel-visual/appointments-datepicker-check.html" > /tmp/panel-picker-check.html
+          grep -o 'data-picker-debug="[^"]*"' /tmp/panel-picker-check.html || true
           grep -q 'data-picker-check="pass"' /tmp/panel-picker-check.html
       - name: Capture desktop and mobile layouts
         run: |
