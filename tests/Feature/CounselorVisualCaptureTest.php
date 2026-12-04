@@ -67,6 +67,12 @@ class CounselorVisualCaptureTest extends TestCase
             if ($name === 'appointment-intake') {
                 $html = str_replace('<details class="booking-layout">', '<details class="booking-layout" open>', $html);
             }
+            if ($name === 'appointments') {
+                $filters = str_replace('<details class="filter-drawer">', '<details class="filter-drawer" open>', $html);
+                $actions = str_replace('<details class="appointment-actions">', '<details class="appointment-actions" open>', $html);
+                file_put_contents($directory.'/appointments-filters.html', $filters);
+                file_put_contents($directory.'/appointments-actions.html', $actions);
+            }
             file_put_contents($directory.'/'.$name.'.html', $html);
         }
     }
