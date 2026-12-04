@@ -14,6 +14,21 @@ class AppointmentFilterTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_cancel_dialog_is_only_shown_for_future_confirmed_appointments(): void
+    {
+        $doctor = User::create(['name' => 'Doctor', 'email' => 'dialog-doctor@example.test', 'password' => 'password123', 'role' => 'psychologist', 'is_active' => true]);
+        $client = User::create(['name' => 'Client', 'email' => 'dialog-client@example.test', 'password' => 'password123', 'role' => 'client', 'is_active' => true]);
+        $start = now()->addDay()->startOfHour();
+        $future = Appointment::create(['psychologist_id' => $doctor->id, 'client_id' => $client->id, 'starts_at' => $start, 'ends_at' => $start->copy()->addHour(), 'status' => 'confirmed', 'price' => 1000, 'currency' => 'IRT']);
+        $pastStart = now()->subDay()->startOfHour();
+        $past = Appointment::create(['psychologist_id' => $doctor->id, 'client_id' => $client->id, 'starts_at' => $pastStart, 'ends_at' => $pastStart->copy()->addHour(), 'status' => 'confirmed', 'price' => 1000, 'currency' => 'IRT']);
+
+        $this->actingAs($doctor)->get(route('appointments.index'))
+            ->assertOk()->assertSee('cancel-request-'.$future->id)->assertDontSee('cancel-request-'.$past->id)
+            ->assertSee('نوبت و پرداخت در این مرحله تغییر نمی‌کنند.');
+        $this->actingAs($client)->get(route('appointments.index'))->assertOk()->assertDontSee('cancel-request-'.$future->id);
+    }
+
     public function test_cancellation_date_filter_uses_recorded_events_and_is_scoped(): void
     {
         $doctor = User::create(['name' => 'Doctor', 'email' => 'cancel-doctor@example.test', 'password' => 'password123', 'role' => 'psychologist', 'is_active' => true]);
