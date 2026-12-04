@@ -67,6 +67,8 @@ class CounselorVisualCaptureTest extends TestCase
             $response = $this->actingAs($counselor)->get($url)->assertOk();
             $html = $response->getContent();
             if ($name === 'dashboard') {
+                // The static capture cannot run Livewire/Alpine; reveal pre-rendered content for CSS inspection.
+                $html = str_replace('x-cloak', 'data-capture-cloak', $html);
                 preg_match_all('/<link\\b[^>]*>/i', $html, $links);
                 foreach ($links[0] as $link) {
                     if (! str_contains($link, 'stylesheet') || ! preg_match('/href="([^"]+)"/', $link, $matches)) {
