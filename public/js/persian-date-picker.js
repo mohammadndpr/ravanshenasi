@@ -56,11 +56,11 @@
             header.className = 'persian-picker-header';
             const previous = document.createElement('button');
             previous.type = 'button'; previous.textContent = '‹'; previous.setAttribute('aria-label', 'ماه قبل');
-            previous.addEventListener('click', () => { month = firstOfMonth(shift(month, -1)); render(); });
+            previous.addEventListener('click', event => { event.stopPropagation(); month = firstOfMonth(shift(month, -1)); render(); });
             const title = document.createElement('strong'); title.textContent = titleFormatter.format(month);
             const next = document.createElement('button');
             next.type = 'button'; next.textContent = '›'; next.setAttribute('aria-label', 'ماه بعد');
-            next.addEventListener('click', () => { month = firstOfMonth(shift(month, 32)); render(); });
+            next.addEventListener('click', event => { event.stopPropagation(); month = firstOfMonth(shift(month, 32)); render(); });
             header.append(previous, title, next);
             const grid = document.createElement('div'); grid.className = 'persian-picker-grid';
             ['ش','ی','د','س','چ','پ','ج'].forEach(text => { const cell = document.createElement('span'); cell.textContent = text; grid.append(cell); });
