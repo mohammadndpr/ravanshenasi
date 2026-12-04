@@ -35,7 +35,32 @@
             $statusLabels = ['pending_payment' => 'در انتظار پرداخت', 'confirmed' => 'تأییدشده', 'completed' => 'برگزارشده', 'cancelled' => 'لغوشده', 'expired' => 'منقضی‌شده'];
         @endphp
         @if(auth()->user()->role === 'psychologist')
-        <tr><td data-label="مراجع">{{ $otherParty->name }}</td><td data-label="مشاور">{{ auth()->user()->name }}</td><td data-label="تاریخ و ساعت">{{ \App\Support\PersianDate::format($appointment->starts_at) }} · {{ $appointment->starts_at->copy()->timezone(config('app.timezone'))->format('H:i') }}</td><td data-label="وضعیت نوبت"><span class="appointment-status status-{{ $appointment->status }}">{{ $statusLabels[$appointment->status] ?? $appointment->status }}</span></td><td data-label="وضعیت جلسه">{{ ['not_started'=>'شروع‌نشده','technical_issue'=>'اختلال فنی','incomplete'=>'ناتمام'][$appointment->session_status] ?? 'نامشخص' }}</td><td data-label="عملیات"><details class="appointment-actions"><summary aria-label="عملیات نوبت">عملیات ⋮</summary><div class="appointment-action-menu"><a href="{{ route('appointments.show', $appointment) }}">نمایش نوبت</a>@if($appointment->status === 'confirmed')<a href="{{ route('appointments.meeting', $appointment) }}">آماده‌سازی جلسه</a>@endif<a href="#appointment-requests-{{ $appointment->id }}" onclick="document.getElementById('appointment-requests-{{ $appointment->id }}').open = true">درخواست‌ها و عملیات</a></div></details></td></tr>
+        <tr><td data-label="مراجع">{{ $otherParty->name }}</td><td data-label="مشاور">{{ auth()->user()->name }}</td><td data-label="تاریخ و ساعت">{{ \App\Support\PersianDate::format($appointment->starts_at) }} · {{ $appointment->starts_at->copy()->timezone(config('app.timezone'))->format('H:i') }}</td><td data-label="وضعیت نوبت"><span class="appointment-status status-{{ $appointment->status }}">{{ $statusLabels[$appointment->status] ?? $appointment->status }}</span></td><td data-label="وضعیت جلسه">{{ ['not_started'=>'شروع‌نشده','technical_issue'=>'اختلال فنی','incomplete'=>'ناتمام'][$appointment->session_status] ?? 'نامشخص' }}</td><td data-label="عملیات"><details class="appointment-actions"><summary aria-label="عملیات نوبت">عملیات ⋮</summary><div class="appointment-action-menu"><a href="{{ route('appointments.show', $appointment) }}">نمایش نوبت</a>@if($appointment->status === 'confirmed')<a href="{{ route('appointments.meeting', $appointment) }}">آماده‌سازی جلسه</a>@endif<a href="#appointment-requests-{{ $appointment->id }}" onclick="document.getElementById('appointment-requests-{{ $appointment->id }}').open = true">درخواست‌ها و عملیات</a>@if($appointment->status === 'confirmed' && $appointment->starts_at->isFuture())<button type="button" onclick="document.getElementById('cancel-request-{{ $appointment->id }}').showModal()">درخواست لغو نوبت</button>@endif</div></details>
+        @if($appointment->status === 'confirmed' && $appointment->starts_at->isFuture())
+        <dialog id="cancel-request-{{ $appointment->id }}" class="cancel-dialog" aria-labelledby="cancel-title-{{ $appointment->id }}" aria-describedby="cancel-description-{{ $appointment->id }}">
+            <div class="cancel-symbol" aria-hidden="true">!</div>
+            <h2 id="cancel-title-{{ $appointment->id }}">دلیل درخواست لغو نوبت را انتخاب کنید</h2>
+            <p id="cancel-description-{{ $appointment->id }}">درخواست برای بررسی ارسال می‌شود؛ نوبت و پرداخت در این مرحله تغییر نمی‌کنند.</p>
+            <form method="post" action="{{ route('appointments.change-requests.store', $appointment) }}">
+                @csrf
+                <input type="hidden" name="type" value="cancel">
+                <label>دلیل درخواست لغو
+                    <select name="reason" required onchange="this.form.elements.explanation.required = this.value === 'other'">
+                        <option value="">انتخاب دلیل</option>
+                        <option value="client_request">درخواست مراجع</option>
+                        <option value="schedule_change">تغییر برنامه</option>
+                        <option value="illness">بیماری</option>
+                        <option value="technical">مشکل فنی</option>
+                        <option value="other">سایر</option>
+                    </select>
+                </label>
+                <label>توضیح (برای سایر اجباری)<textarea name="explanation" maxlength="1000"></textarea></label>
+                <p>اطلاعات بالینی را در توضیح وارد نکنید.</p>
+                <div class="cancel-dialog-actions"><button type="submit">ارسال درخواست</button><button type="button" onclick="this.closest('dialog').close()">انصراف</button></div>
+            </form>
+        </dialog>
+        @endif
+        </td></tr>
         <tr class="appointment-extra"><td colspan="6"><details id="appointment-requests-{{ $appointment->id }}"><summary>درخواست‌ها و عملیات</summary>
         @endif
         <article class="card">
