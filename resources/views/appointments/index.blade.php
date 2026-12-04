@@ -3,6 +3,7 @@
 <div class="appointment-list">
 @include('appointments.partials.list')
 </div>
+<script src="{{ asset('js/persian-date-picker.js') }}"></script>
 </x-psychologist-shell>
 @else
 <!doctype html>
