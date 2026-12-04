@@ -17,7 +17,7 @@ class PsychologistPanelProvider extends PanelProvider
             ->id('psychologist')
             ->path('psychologist')
             ->renderHook('panels::head.end', fn (): string => '<link rel="stylesheet" href="'.asset('css/psychologist-panel.css').'">')
-            ->renderHook('panels::topbar.start', fn (): string => '<a class="counselor-refresh" href="'.e(url()->current()).'">↻ به‌روزرسانی مجدد</a>')
+            ->renderHook('panels::topbar.start', fn (): string => '<a class="counselor-quick-call" href="'.e(route('psychologist.manual-call')).'">تماس دستی</a><a class="counselor-refresh" href="'.e(url()->current()).'">↻ به‌روزرسانی مجدد</a>')
             ->renderHook('panels::topbar.end', fn (): string => '<div class="counselor-topbar-links"><a href="'.e(route('notifications.index')).'" aria-label="اعلان‌ها"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 17h14l-2-3V9a5 5 0 0 0-10 0v5zM10 20h4"/></svg></a><a class="counselor-profile-link" href="'.e(route('psychologist.profile-settings')).'">'.e(auth()->user()?->name ?? '').'</a></div>')
             ->renderHook('panels::body.end', fn (): string => '<a class="counselor-settings-tab" href="'.e(route('psychologist.profile-settings')).'" aria-label="تنظیمات پروفایل">⚙</a>')
             ->spa()
