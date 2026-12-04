@@ -23,7 +23,7 @@
 <div class="booking-calendar-header">{{ \App\Support\PersianDate::format($today) }}</div>
 <table><caption>{{ \App\Support\PersianDate::format($month) }}</caption><thead><tr>@foreach(['ش','ی','د','س','چ','پ','ج'] as $weekday)<th scope="col">{{ $weekday }}</th>@endforeach</tr></thead><tbody>
 @for($day = $firstDay->copy(); $day->lessThan($lastDay); $day->addDay())
-@if($loopIndex = (($firstDay->diffInDays($day)) % 7) === 0)<tr>@endif
+@if((($firstDay->diffInDays($day)) % 7) === 0)<tr>@endif
 <td class="{{ $day->isSameDay($today) ? 'selected' : '' }}">{{ substr(\App\Support\PersianDate::format($day), -2) }}</td>
 @if((($firstDay->diffInDays($day)) % 7) === 6)</tr>@endif
 @endfor
