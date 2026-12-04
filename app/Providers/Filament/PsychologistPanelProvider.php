@@ -26,6 +26,7 @@ class PsychologistPanelProvider extends PanelProvider
             ->navigationItems([
                 NavigationItem::make('تماس دستی مشاور')->group('VOIP')->icon('heroicon-o-phone')->url(fn (): string => route('psychologist.manual-call')),
                 NavigationItem::make('فهرست فاکتورها')->group('فاکتورها')->icon('heroicon-o-document-text')->url(fn (): string => route('psychologist.invoices')),
+                NavigationItem::make('استعلام شارژ خط')->group('مراجع')->icon('heroicon-o-magnifying-glass')->url(fn (): string => route('psychologist.credit-lookup')),
                 NavigationItem::make('تشکیل پرونده')->group('مراجع')->icon('heroicon-o-document-plus')->url(fn (): string => route('psychologist.case-intake')),
                 NavigationItem::make('ثبت نوبت مشاوره')->group('مشاوره')->icon('heroicon-o-calendar')->url(fn (): string => route('psychologist.appointment-intake')),
                 NavigationItem::make('لغو نوبت مشاوره')->group('مشاوره')->icon('heroicon-o-x-circle')->url(fn (): string => route('psychologist.appointment-lookup', 'cancel')),

@@ -16,6 +16,7 @@ class CounselorReferencePagesTest extends TestCase
         $client = User::create(['name' => 'Client', 'email' => 'client-pages@example.test', 'password' => 'password123', 'role' => 'client', 'is_active' => true]);
         $urls = [
             route('psychologist.manual-call'),
+            route('psychologist.credit-lookup'),
             route('psychologist.invoices'),
             route('psychologist.case-intake'),
             route('psychologist.appointment-intake'),
