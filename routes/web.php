@@ -74,6 +74,11 @@ Route::middleware(['auth', \App\Http\Middleware\EnsureMfaVerified::class])->grou
     Route::get('/admin/clinical-assignments', [AdminClinicalAssignmentController::class, 'index'])->name('admin.clinical-assignments.index');
     Route::post('/admin/clinical-cases/{case}/close', [AdminClinicalAssignmentController::class, 'close'])->name('admin.clinical-assignments.close');
     Route::post('/admin/clinical-assignments/{appointment}', [AdminClinicalAssignmentController::class, 'store'])->name('admin.clinical-assignments.store');
+    Route::get('/psychologist/appointment-lookup/{action}', function (\Illuminate\Http\Request $request, string $action) {
+        abort_unless($request->user()->is_active && $request->user()->isPsychologist(), 403);
+        abort_unless(in_array($action, ['cancel', 'change'], true), 404);
+        return view('psychologists.appointment-lookup', ['action' => $action]);
+    })->name('psychologist.appointment-lookup');
     Route::get('/psychologist/appointment-intake', function (\Illuminate\Http\Request $request) {
         abort_unless($request->user()->is_active && $request->user()->isPsychologist(), 403);
         return view('psychologists.appointment-intake');
