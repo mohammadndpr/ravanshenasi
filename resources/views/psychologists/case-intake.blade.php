@@ -14,4 +14,15 @@
 <label class="wide">طریقه آشنایی<select><option>انتخاب کنید</option></select></label>
 </div></fieldset>
 </details>
+<details class="case-reference-fields">
+<summary>اطلاعات مراجع برای این پرونده</summary>
+<fieldset disabled><div class="case-reference-grid case-reference-clinical">
+<label>موضوع مشاوره<textarea></textarea></label>
+<label>شرح حال اولیه و علت مراجعه<textarea></textarea></label>
+<label>سوابق مشکل مراجع<textarea></textarea></label>
+<label>تشخیص و نتیجه مشاور<textarea></textarea></label>
+<label>مداخلات انجام‌شده<textarea></textarea></label>
+<label>ارجاع<textarea></textarea></label>
+</div></fieldset>
+</details>
 </x-psychologist-shell>
