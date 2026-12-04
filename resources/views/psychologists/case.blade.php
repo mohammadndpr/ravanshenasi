@@ -15,7 +15,7 @@
 <section><h2>یادداشت جلسهٔ {{ $appointment->starts_at->format('Y/m/d H:i') }}</h2>
 @if($latest && $latest->status === 'final')<p>یادداشت نهایی است؛ ثبت جدید به‌صورت نسخهٔ اصلاحی انجام می‌شود.</p>@endif
 <form method="post" action="{{ route('psychologist.cases.notes.store', $case) }}">@csrf<input type="hidden" name="appointment_id" value="{{ $appointment->id }}">
-@foreach(['focus'=>'موضوع','observations'=>'مشاهدات','intervention'=>'مداخله','progress'=>'پیشرفت','plan'=>'برنامه','follow_up'=>'پیگیری'] as $key => $label)<label>{{ $label }}<textarea name="{{ $key }}">{{ $draft[$key] ?? '' }}</textarea></label>@endforeach
+<div class="clinical-fields">@foreach(['focus'=>'موضوع','observations'=>'مشاهدات','intervention'=>'مداخله','progress'=>'پیشرفت','plan'=>'برنامه','follow_up'=>'پیگیری'] as $key => $label)<label>{{ $label }}<textarea name="{{ $key }}">{{ $draft[$key] ?? '' }}</textarea></label>@endforeach</div>
 <label><input type="checkbox" name="urgent_follow_up" value="1" @checked($draft['urgent_follow_up'] ?? false)> نیازمند پیگیری فوری طبق پروتکل مرکز</label>
 @if($latest && $latest->status === 'final')<label>علت اصلاح <input name="correction_reason" required maxlength="1000"></label>@endif
 <button name="action" value="draft">ذخیرهٔ پیش‌نویس</button><button name="action" value="finalize" onclick="return confirm('یادداشت نهایی شود؟ پس از آن فقط با ثبت نسخهٔ اصلاحی قابل تغییر است.')">ثبت نهایی</button></form></section>
