@@ -24,6 +24,12 @@ class PsychologistPanelProvider extends PanelProvider
             ->multiFactorAuthentication([\Filament\Auth\MultiFactor\App\AppAuthentication::make()->recoverable()->codeWindow(1)], isRequired: true)
             ->pages([Dashboard::class])
             ->navigationItems([
+                NavigationItem::make('تماس دستی مشاور')->group('VOIP')->icon('heroicon-o-phone')->url(fn (): string => route('psychologist.manual-call')),
+                NavigationItem::make('فهرست فاکتورها')->group('فاکتورها')->icon('heroicon-o-document-text')->url(fn (): string => route('psychologist.invoices')),
+                NavigationItem::make('تشکیل پرونده')->group('مراجع')->icon('heroicon-o-document-plus')->url(fn (): string => route('psychologist.case-intake')),
+                NavigationItem::make('ثبت نوبت مشاوره')->group('مشاوره')->icon('heroicon-o-calendar')->url(fn (): string => route('psychologist.appointment-intake')),
+                NavigationItem::make('لغو نوبت مشاوره')->group('مشاوره')->icon('heroicon-o-x-circle')->url(fn (): string => route('psychologist.appointment-lookup', 'cancel')),
+                NavigationItem::make('تغییر نوبت و مشاور')->group('مشاوره')->icon('heroicon-o-arrow-path')->url(fn (): string => route('psychologist.appointment-lookup', 'change')),
                 NavigationItem::make('نمایش نوبت‌ها')->group('مشاوره')->icon('heroicon-o-calendar-days')->url(fn (): string => route('appointments.index')),
                 NavigationItem::make('تقویم نوبت‌ها')->group('مشاوره')->icon('heroicon-o-calendar')->url(fn (): string => route('psychologist.calendar')),
                 NavigationItem::make('برنامهٔ کاری')->group('مشاوره')->icon('heroicon-o-clock')->url(fn (): string => route('psychologist.availability.index')),
