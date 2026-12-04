@@ -70,3 +70,6 @@
 
 
 .appointment-actions{position:relative;min-width:100px}.appointment-actions>summary{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 13px;background:#eef3fb;border-radius:6px;color:#1764c9;cursor:pointer;list-style:none}.appointment-actions>summary::-webkit-details-marker{display:none}.appointment-actions>summary:focus-visible,.appointment-action-menu a:focus-visible{outline:3px solid #e9a23b;outline-offset:3px}.appointment-action-menu{display:grid;min-width:175px;margin-top:5px;border:1px solid #e4e9ef;border-radius:6px;background:#fff;box-shadow:0 6px 18px #253b5a1a}.appointment-action-menu a{display:block;padding:11px 14px;text-decoration:none}.appointment-action-menu a+a{border-top:1px solid #eef0f4}.appointment-action-menu a:hover{background:#f4f7fb}
+
+
+.case-reference-fields[open] fieldset{padding:28px 14px}.case-reference-fields[open] summary{font-size:16px;padding:18px}.case-reference-grid{gap:24px}.case-reference-grid label{font-size:14px}.case-reference-clinical textarea{min-height:145px}.case-reference-submit{margin-top:24px;min-height:46px;padding:10px 24px;border:0;border-radius:6px;background:#16a77d;color:#fff;font:inherit;opacity:.55;cursor:not-allowed}
