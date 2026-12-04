@@ -64,6 +64,8 @@ class CounselorVisualCaptureTest extends TestCase
             $response = $this->actingAs($counselor)->get($url)->assertOk();
             $html = $response->getContent();
             $html = str_replace('<link rel="stylesheet" href="'.asset('css/counselor-shell.css').'">', '<style>'.$css.'</style>', $html);
+            $html = str_replace('<script src="'.asset('js/persian-date-picker.js').'"></script>', '<script>'.file_get_contents(public_path('js/persian-date-picker.js')).'</script>', $html);
+
             if ($name === 'appointment-intake') {
                 $html = str_replace('<details class="booking-layout">', '<details class="booking-layout" open>', $html);
             }
@@ -71,6 +73,11 @@ class CounselorVisualCaptureTest extends TestCase
                 $filters = str_replace('<details class="filter-drawer">', '<details class="filter-drawer" open>', $html);
                 $actions = str_replace('<details class="appointment-actions">', '<details class="appointment-actions" open>', $html);
                 file_put_contents($directory.'/appointments-filters.html', $filters);
+                $picker = str_replace('</body>', '<script>document.querySelector(".date-picker-trigger").click();</script></body>', $filters);
+                file_put_contents($directory.'/appointments-datepicker.html', $picker);
+                $check = str_replace('</body>', '<script>const trigger = document.querySelector(".date-picker-trigger"); trigger.click(); const day = document.querySelector(".persian-picker:not([hidden]) .persian-picker-grid button"); if (day) day.click(); document.body.dataset.pickerCheck = /^\\d{4}\\/\\d{2}\\/\\d{2}$/.test(document.querySelector("[name=from]").value) ? "pass" : "fail";</script></body>', $filters);
+                file_put_contents($directory.'/appointments-datepicker-check.html', $check);
+
                 file_put_contents($directory.'/appointments-actions.html', $actions);
                 $change = str_replace('<details id="appointment-requests-'.$appointment->id.'">', '<details id="appointment-requests-'.$appointment->id.'" open>', $html);
                 $change = str_replace('<details id="appointment-change-'.$appointment->id.'"', '<details open id="appointment-change-'.$appointment->id.'"', $change);

@@ -31,6 +31,10 @@ jobs:
         env:
           PANEL_CAPTURE: '1'
         run: php artisan test --filter=CounselorVisualCaptureTest
+      - name: Verify Persian date picker in browser
+        run: |
+          google-chrome --headless --no-sandbox --disable-gpu --disable-dev-shm-usage --dump-dom "file://$PWD/storage/app/panel-visual/appointments-datepicker-check.html" > /tmp/panel-picker-check.html
+          grep -q 'data-picker-check="pass"' /tmp/panel-picker-check.html
       - name: Capture desktop and mobile layouts
         run: |
           mkdir -p storage/app/panel-visual/screenshots
