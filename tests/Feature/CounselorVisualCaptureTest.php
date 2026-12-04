@@ -3,6 +3,9 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use App\Models\Appointment;
+use App\Models\ClinicalCase;
+use App\Http\Middleware\EnsureSensitiveReauthentication;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -21,6 +24,21 @@ class CounselorVisualCaptureTest extends TestCase
             'name' => 'مشاور نمونه', 'email' => 'visual-counselor@example.test',
             'password' => 'password123', 'role' => 'psychologist', 'is_active' => true,
         ]);
+        $client = User::create([
+            'name' => 'مراجع نمونه', 'email' => 'visual-client@example.test',
+            'password' => 'password123', 'role' => 'client', 'is_active' => true,
+        ]);
+        $case = ClinicalCase::create(['client_id' => $client->id, 'psychologist_id' => $counselor->id, 'status' => 'open']);
+        $start = now()->addDay()->startOfHour();
+        $appointment = Appointment::create([
+            'psychologist_id' => $counselor->id, 'client_id' => $client->id,
+            'starts_at' => $start, 'ends_at' => $start->copy()->addHour(),
+            'status' => 'confirmed', 'price' => 1000, 'currency' => 'IRT',
+        ]);
+        $this->withSession(['sensitive_reauth' => [
+            'at' => now()->timestamp,
+            'marker' => EnsureSensitiveReauthentication::marker($counselor),
+        ]]);
         $css = file_get_contents(public_path('css/counselor-shell.css'));
         $directory = storage_path('app/panel-visual');
         if (! is_dir($directory)) {
@@ -37,6 +55,9 @@ class CounselorVisualCaptureTest extends TestCase
             'credit-lookup' => route('psychologist.credit-lookup'),
             'clients' => route('psychologist.clients.index'),
             'appointments' => route('appointments.index'),
+            'appointment-detail' => route('appointments.show', $appointment),
+            'calendar' => route('psychologist.calendar'),
+            'case-detail' => route('psychologist.cases.show', $case),
         ];
 
         foreach ($pages as $name => $url) {
