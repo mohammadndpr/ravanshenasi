@@ -73,3 +73,6 @@
 
 
 .case-reference-fields[open] fieldset{padding:28px 14px}.case-reference-fields[open] summary{font-size:16px;padding:18px}.case-reference-grid{gap:24px}.case-reference-grid label{font-size:14px}.case-reference-clinical textarea{min-height:145px}.case-reference-submit{margin-top:24px;min-height:46px;padding:10px 24px;border:0;border-radius:6px;background:#16a77d;color:#fff;font:inherit;opacity:.55;cursor:not-allowed}
+
+
+@media(min-width:1000px){.appointment-table-wrap{overflow:visible}.appointment-action-menu{position:absolute;inset-inline-end:0;top:100%;z-index:5;min-width:190px}}
