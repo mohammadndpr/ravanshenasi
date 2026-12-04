@@ -27,6 +27,28 @@ jobs:
         run: composer install --no-interaction --prefer-dist --no-progress
       - name: Run feature tests
         run: php artisan test
+      - name: Generate synthetic panel pages
+        env:
+          PANEL_CAPTURE: '1'
+        run: php artisan test --filter=CounselorVisualCaptureTest
+      - name: Capture desktop and mobile layouts
+        run: |
+          mkdir -p storage/app/panel-visual/screenshots
+          for page in storage/app/panel-visual/*.html; do
+            name="$(basename "$page" .html)"
+            for size in "1440,1000" "390,844"; do
+              google-chrome --headless --no-sandbox --disable-gpu --disable-dev-shm-usage --hide-scrollbars \
+                --window-size="$size" --screenshot="storage/app/panel-visual/screenshots/${name}-${size/,/x}.png" \
+                "file://$PWD/$page"
+            done
+          done
+      - name: Upload synthetic visual captures
+        uses: actions/upload-artifact@v4
+        with:
+          name: counselor-panel-visual
+          path: storage/app/panel-visual/screenshots/*.png
+          retention-days: 7
+
 
   mysql-concurrency:
     runs-on: ubuntu-latest

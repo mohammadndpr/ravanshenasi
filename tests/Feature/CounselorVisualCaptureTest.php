@@ -1,0 +1,52 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class CounselorVisualCaptureTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_capture_reference_views_with_synthetic_data(): void
+    {
+        if (! getenv('PANEL_CAPTURE')) {
+            $this->markTestSkipped('Visual captures are generated only on request.');
+        }
+
+        config(['app.clinical_case_access_enabled' => true]);
+        $counselor = User::create([
+            'name' => 'مشاور نمونه', 'email' => 'visual-counselor@example.test',
+            'password' => 'password123', 'role' => 'psychologist', 'is_active' => true,
+        ]);
+        $css = file_get_contents(public_path('css/counselor-shell.css'));
+        $directory = storage_path('app/panel-visual');
+        if (! is_dir($directory)) {
+            mkdir($directory, 0755, true);
+        }
+
+        $pages = [
+            'manual-call' => route('psychologist.manual-call'),
+            'invoices' => route('psychologist.invoices'),
+            'case-intake' => route('psychologist.case-intake'),
+            'appointment-intake' => route('psychologist.appointment-intake'),
+            'cancel-lookup' => route('psychologist.appointment-lookup', 'cancel'),
+            'change-lookup' => route('psychologist.appointment-lookup', 'change'),
+            'credit-lookup' => route('psychologist.credit-lookup'),
+            'clients' => route('psychologist.clients.index'),
+            'appointments' => route('appointments.index'),
+        ];
+
+        foreach ($pages as $name => $url) {
+            $response = $this->actingAs($counselor)->get($url)->assertOk();
+            $html = $response->getContent();
+            $html = str_replace('<link rel="stylesheet" href="'.asset('css/counselor-shell.css').'">', '<style>'.$css.'</style>', $html);
+            if ($name === 'appointment-intake') {
+                $html = str_replace('<details class="booking-layout">', '<details class="booking-layout" open>', $html);
+            }
+            file_put_contents($directory.'/'.$name.'.html', $html);
+        }
+    }
+}
