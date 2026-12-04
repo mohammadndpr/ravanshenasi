@@ -19,16 +19,21 @@
     $nextMonth = \App\Support\PersianDate::nextMonthStart($month);
     $firstDay = $month->copy()->subDays(($month->dayOfWeek + 1) % 7);
     $lastDay = $nextMonth->copy()->addDays((7 - (($nextMonth->dayOfWeek + 1) % 7)) % 7);
+    $dayTitle = new \IntlDateFormatter('fa_IR@calendar=persian', \IntlDateFormatter::NONE, \IntlDateFormatter::NONE, config('app.timezone'), \IntlDateFormatter::TRADITIONAL, 'EEEE d MMMM');
+    $monthTitle = new \IntlDateFormatter('fa_IR@calendar=persian', \IntlDateFormatter::NONE, \IntlDateFormatter::NONE, config('app.timezone'), \IntlDateFormatter::TRADITIONAL, 'MMMM yyyy');
+    $yearTitle = new \IntlDateFormatter('fa_IR@calendar=persian', \IntlDateFormatter::NONE, \IntlDateFormatter::NONE, config('app.timezone'), \IntlDateFormatter::TRADITIONAL, 'yyyy');
 @endphp
-<div class="booking-calendar-header">{{ \App\Support\PersianDate::format($today) }}</div>
-<table><caption>{{ \App\Support\PersianDate::format($month) }}</caption><thead><tr>@foreach(['ش','ی','د','س','چ','پ','ج'] as $weekday)<th scope="col">{{ $weekday }}</th>@endforeach</tr></thead><tbody>
+<div class="booking-calendar-header"><span>{{ $yearTitle->format($today) }}</span><strong>{{ $dayTitle->format($today) }}</strong></div>
+<div class="booking-month"><button type="button" disabled aria-label="ماه قبل">‹</button><span>{{ $monthTitle->format($month) }}</span><button type="button" disabled aria-label="ماه بعد">›</button></div>
+<table><caption class="sr-only">تقویم {{ $monthTitle->format($month) }}</caption><thead><tr>@foreach(['ش','ی','د','س','چ','پ','ج'] as $weekday)<th scope="col">{{ $weekday }}</th>@endforeach</tr></thead><tbody>
 @for($day = $firstDay->copy(); $day->lessThan($lastDay); $day->addDay())
 @if((($firstDay->diffInDays($day)) % 7) === 0)<tr>@endif
-<td class="{{ $day->isSameDay($today) ? 'selected' : '' }}">{{ substr(\App\Support\PersianDate::format($day), -2) }}</td>
+<td class="{{ $day->isSameDay($today) ? 'selected' : '' }}">@if($day->greaterThanOrEqualTo($month) && $day->lessThan($nextMonth)){{ (int) substr(\App\Support\PersianDate::format($day), -2) }}@endif</td>
 @if((($firstDay->diffInDays($day)) % 7) === 6)</tr>@endif
 @endfor
 </tbody></table>
+<div class="booking-calendar-actions"><button type="button" disabled>تأیید</button><button type="button" disabled>اکنون</button></div>
 </section>
-</div><p class="booking-note">انتخاب و ثبت زمان از این نما در دسترس نیست.</p>
+</div><p class="booking-note">انتخاب و ثبت زمان از این نما در دسترس نیست.</p><button class="booking-submit" type="button" disabled>ثبت نوبت</button>
 </details>
 </x-psychologist-shell>
