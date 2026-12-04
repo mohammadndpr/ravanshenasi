@@ -25,6 +25,8 @@ class AppointmentFilterTest extends TestCase
 
         $this->actingAs($doctor)->get(route('appointments.index'))
             ->assertOk()->assertSee('cancel-request-'.$future->id)->assertDontSee('cancel-request-'.$past->id)
+            ->assertSee('appointment-change-'.$future->id)->assertDontSee('appointment-change-'.$past->id)
+            ->assertSee('زمان فعلی نوبت')
             ->assertSee('نوبت و پرداخت در این مرحله تغییر نمی‌کنند.');
         $this->actingAs($client)->get(route('appointments.index'))->assertOk()->assertDontSee('cancel-request-'.$future->id);
     }
